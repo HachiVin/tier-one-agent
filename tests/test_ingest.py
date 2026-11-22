@@ -1,0 +1,66 @@
+"""Tes fungsi murni ingest SOP: parsing pasal dan pemetaan jenis keluhan."""
+
+from __future__ import annotations
+
+import pytest
+
+from scripts.ingest_sop import complaint_type_for, parse_sections
+
+SAMPLE = """# SOP-09 — Contoh
+
+**Pembuka dokumen, bukan pasal.**
+
+## SOP-09.1 Definisi
+
+Isi pasal pertama.
+
+Paragraf kedua.
+
+## SOP-09.2 Penerusan ke tim
+
+Isi pasal kedua.
+
+## Catatan tanpa kode
+
+Bukan pasal, tidak boleh ikut ke isi SOP-09.2.
+
+## SOP-09.10 Pasal dua digit
+
+Isi terakhir.
+"""
+
+
+def test_parse_sections_codes_and_titles() -> None:
+    sections = parse_sections(SAMPLE)
+    assert [s.section for s in sections] == ["SOP-09.1", "SOP-09.2", "SOP-09.10"]
+    assert [s.title for s in sections] == ["Definisi", "Penerusan ke tim", "Pasal dua digit"]
+
+
+def test_parse_sections_content_stops_at_next_heading() -> None:
+    first, second, last = parse_sections(SAMPLE)
+    assert first.content == "Isi pasal pertama.\n\nParagraf kedua."
+    assert second.content == "Isi pasal kedua."
+    assert last.content == "Isi terakhir."
+
+
+def test_parse_sections_without_articles() -> None:
+    assert parse_sections("# Judul saja\n\nTanpa pasal.") == []
+
+
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("00-umum.md", None),
+        ("01-dana-tidak-masuk.md", "dana_tidak_masuk"),
+        ("02-akun-terkunci.md", "akun_terkunci"),
+        ("03-transaksi-gagal.md", "transaksi_gagal"),
+        ("docs/sop/04-aplikasi-error.md", "aplikasi_error"),
+    ],
+)
+def test_complaint_type_for(filename: str, expected: str | None) -> None:
+    assert complaint_type_for(filename) == expected
+
+
+def test_complaint_type_for_unknown_prefix() -> None:
+    with pytest.raises(ValueError):
+        complaint_type_for("99-lain.md")

@@ -14,6 +14,7 @@ from tierone.tools import (
     build_search_sop_sql,
     classify_complaint,
     find_similar_cases,
+    get_reply_guide,
     normalize_types,
 )
 
@@ -146,3 +147,49 @@ def test_find_similar_cases_returns_empty_without_past_cases(
     monkeypatch.setattr(tools, "embed", lambda texts, role: [[0.0] * 384])
     monkeypatch.setattr(tools, "get_conn", fake_conn)
     assert find_similar_cases("akun saya diblokir") == []
+
+
+def test_kualitas_sistem_covers_app_error_and_locked_account() -> None:
+    assert ASPECT_TO_TYPES["kualitas_sistem"] == ["aplikasi_error", "akun_terkunci"]
+    assert ASPECT_TO_TYPES["keamanan_privasi"] == ["akun_terkunci"]
+
+
+class RowsCursor(EmptyCursor):
+    def __init__(self, rows: list) -> None:
+        self.rows = rows
+
+    def execute(self, sql: str, params: dict) -> None:
+        self.params = params
+
+    def fetchall(self) -> list:
+        return self.rows
+
+
+def fake_conn_with(rows: list):
+    class Conn(EmptyConn):
+        def cursor(self) -> RowsCursor:
+            return RowsCursor(rows)
+
+    @contextmanager
+    def conn():
+        yield Conn()
+
+    return conn
+
+
+def test_get_reply_guide_returns_sections_5_and_6(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = [("SOP-04.5", "Isi balasan", "a"), ("SOP-04.6", "Hal yang tidak boleh dilakukan", "b")]
+    monkeypatch.setattr(tools, "get_conn", fake_conn_with(rows))
+    guide = get_reply_guide("aplikasi_error")
+    assert [g["section"] for g in guide] == ["SOP-04.5", "SOP-04.6"]
+
+
+def test_get_reply_guide_incomplete_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tools, "get_conn", fake_conn_with([("SOP-04.5", "Isi balasan", "a")]))
+    with pytest.raises(LookupError):
+        get_reply_guide("aplikasi_error")
+
+
+def test_get_reply_guide_rejects_unknown_type() -> None:
+    with pytest.raises(ValueError):
+        get_reply_guide("kartu_kredit")

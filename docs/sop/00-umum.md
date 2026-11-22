@@ -17,7 +17,7 @@ balasan, dan penerusan ke unit yang tepat.
 
 | Tingkat | Ciri | Penanganan |
 | --- | --- | --- |
-| Kritis | Dana nasabah berkurang tanpa transaksi sah, dugaan akses tidak berwenang, atau nasabah menyebut penipuan | Langsung diteruskan ke petugas, tanpa draf balasan otomatis |
+| Kritis | Uang atau akun nasabah terdampak: saldo terpotong / berkurang, dana hilang atau tertahan, terdebet dua kali, transaksi yang tidak dia lakukan, akun dikuasai orang lain, uang terkirim ke penipu | Langsung diteruskan ke petugas, tanpa draf balasan otomatis |
 | Tinggi | Layanan tidak bisa dipakai dan mengganggu kebutuhan mendesak nasabah | Draf balasan disiapkan, petugas memeriksa sebelum dikirim |
 | Normal | Gangguan yang tidak menghalangi penggunaan layanan inti | Draf balasan disiapkan |
 

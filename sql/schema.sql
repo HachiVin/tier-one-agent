@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS actions (
     id            BIGSERIAL PRIMARY KEY,
     complaint_id  BIGINT      NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
     decision      TEXT        NOT NULL CHECK (decision IN ('handle', 'escalate')),
-    escalate_to   TEXT,                     -- diisi hanya bila decision = 'escalate'
+    route_to      TEXT,                     -- unit penerusan (SOP-00.3); terisi untuk setiap keluhan
     reason        TEXT        NOT NULL,     -- alasan keputusan, bahasa manusia
     draft_reply   TEXT,                     -- NULL bila dieskalasi
     sop_refs      TEXT[]      NOT NULL DEFAULT '{}',
@@ -68,6 +68,17 @@ CREATE TABLE IF NOT EXISTS sop_chunks (
 -- Migrasi untuk database yang dibuat sebelum kolom internal_only ada.
 ALTER TABLE sop_chunks ADD COLUMN IF NOT EXISTS internal_only BOOLEAN NOT NULL DEFAULT false;
 
+-- Migrasi: penerusan dipisah dari eskalasi. Setiap keluhan diteruskan ke unit,
+-- jadi escalate_to diganti route_to. View di bawah dibuat ulang karena nama
+-- kolom view tidak ikut berubah saat kolom tabel di-rename.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_name = 'actions' AND column_name = 'escalate_to') THEN
+        ALTER TABLE actions RENAME COLUMN escalate_to TO route_to;
+    END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_complaints_received ON complaints (received_at DESC);
 CREATE INDEX IF NOT EXISTS idx_actions_complaint   ON actions (complaint_id);
 CREATE INDEX IF NOT EXISTS idx_steps_complaint     ON agent_steps (complaint_id, step_no);
@@ -81,13 +92,14 @@ CREATE INDEX IF NOT EXISTS idx_complaints_embedding
 
 -- Kasus lampau untuk find_similar_cases: keluhan yang sudah selesai ditangani.
 -- Tidak ada tabel terpisah; riwayat sistem ini sendiri yang jadi sumbernya.
-CREATE OR REPLACE VIEW v_past_cases AS
+DROP VIEW IF EXISTS v_past_cases;
+CREATE VIEW v_past_cases AS
 SELECT c.id,
        c.text,
        c.urgency,
        c.embedding,
        a.decision,
-       a.escalate_to,
+       a.route_to,
        a.sop_refs,
        a.created_at
 FROM complaints c
@@ -95,13 +107,14 @@ JOIN actions a ON a.complaint_id = c.id
 WHERE c.embedding IS NOT NULL;
 
 -- Ringkasan untuk dashboard dan eval.
-CREATE OR REPLACE VIEW v_handling AS
+DROP VIEW IF EXISTS v_handling;
+CREATE VIEW v_handling AS
 SELECT c.id,
        c.text,
        c.urgency,
        c.confidence,
        a.decision,
-       a.escalate_to,
+       a.route_to,
        a.sop_refs,
        a.guard_flags,
        a.created_at,

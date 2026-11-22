@@ -49,9 +49,12 @@ class AgentOutput(BaseModel):
         description="Jenis keluhan PRD 7.1 yang dipilih dari candidate_types."
     )
     urgency: Urgency = Field(description="Urgensi dari Complaint Triage, tidak diubah.")
-    decision: Decision = Field(description="handle bila ditangani, escalate bila diteruskan.")
-    escalate_to: str | None = Field(
-        default=None, description="Unit tujuan; wajib diisi bila escalate, null bila handle."
+    decision: Decision = Field(
+        description="handle bila nasabah mendapat draf otomatis, escalate bila tidak."
+    )
+    route_to: str = Field(
+        min_length=1,
+        description="Unit penerusan, persis nama unit di SOP-00.3. Wajib untuk setiap keluhan.",
     )
     draft_reply: str | None = Field(
         default=None, description="Draf balasan; wajib diisi bila handle, null bila escalate."
@@ -62,18 +65,12 @@ class AgentOutput(BaseModel):
     )
 
     @model_validator(mode="after")
-    def check_decision_fields(self) -> AgentOutput:
-        """Pastikan isian escalate_to dan draft_reply konsisten dengan keputusan."""
-        if self.decision == "handle":
-            if not (self.draft_reply and self.draft_reply.strip()):
-                raise ValueError("decision handle wajib memuat draft_reply")
-            if self.escalate_to is not None:
-                raise ValueError("decision handle tidak boleh memuat escalate_to")
-        else:
-            if not (self.escalate_to and self.escalate_to.strip()):
-                raise ValueError("decision escalate wajib memuat escalate_to")
-            if self.draft_reply is not None:
-                raise ValueError("decision escalate tidak boleh memuat draft_reply")
+    def check_draft_matches_decision(self) -> AgentOutput:
+        """Eskalasi berarti tanpa draf otomatis; handle berarti wajib ada draf."""
+        if self.decision == "handle" and not (self.draft_reply and self.draft_reply.strip()):
+            raise ValueError("decision handle wajib memuat draft_reply")
+        if self.decision == "escalate" and self.draft_reply is not None:
+            raise ValueError("decision escalate tidak boleh memuat draft_reply")
         return self
 
 

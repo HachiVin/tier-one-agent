@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -19,21 +19,24 @@ from pydantic import ValidationError
 
 from tierone import prompts
 from tierone.llm import LLMReply, ToolCall
-from tierone.schema import AgentOutput, AgentResult, FindSimilarArgs, SearchSopArgs
+from tierone.schema import AgentOutput, AgentResult, Decision, FindSimilarArgs, SearchSopArgs
 
 # Batas langkah agent, tetap 6 (PRD 6; CLAUDE.md melarang mengubahnya).
 # Satu langkah = satu panggilan LLM beserta tool yang dimintanya; classify_complaint
 # di awal tidak dihitung karena bukan pilihan agent. Jalur terpanjang yang wajar
 # adalah dua search_sop untuk dua kandidat, satu find_similar_cases, dan satu
-# submit_answer: empat langkah. Sisanya ruang untuk memperbaiki jawaban yang
-# ditolak validasi. Lebih dari itu berarti agent berputar, dan hasilnya dicatat
-# gagal, bukan dieskalasi (PRD 7.2).
+# submit_answer: empat langkah. Panduan balasan (SOP-0X.5/.6) ikut diambil
+# otomatis bersama search_sop, jadi tidak memakan langkah. Sisanya ruang untuk
+# memperbaiki jawaban yang ditolak validasi. Lebih dari itu berarti agent
+# berputar, dan hasilnya dicatat gagal, bukan dieskalasi (PRD 7.2).
 MAX_STEPS = 6
 
 # SOP-00.1: keluhan di luar empat jenis diteruskan ke petugas tanpa draf.
-OUT_OF_SCOPE_ESCALATE_TO = "petugas"
-# Matriks rute unit yang disuntikkan ke instruksi jalur kritis.
+OUT_OF_SCOPE_ROUTE_TO = "petugas"
+# Matriks unit penerusan yang disuntikkan ke instruksi; route_to divalidasi terhadapnya.
 ROUTING_SECTION = "SOP-00.3"
+# Pasal ketentuan umum tidak dihitung untuk syarat ambang PRD 7.2.
+GENERAL_SOP_PREFIX = "SOP-00."
 STEP_LIMIT_ERROR = "batas langkah tercapai"
 
 
@@ -59,6 +62,7 @@ class AgentDeps:
     classify: Callable[[str], dict]
     search_sop: Callable[..., list[dict]]
     find_similar_cases: Callable[[str], list[dict]]
+    get_reply_guide: Callable[[str], list[dict]]
     fetch_sop_section: Callable[[str], str | None]
     embed_query: Callable[[str], list[float]]
     llm: Callable[[list[dict], list[dict]], LLMReply]
@@ -97,6 +101,7 @@ def default_deps() -> AgentDeps:
         classify=tools.classify_complaint,
         search_sop=tools.search_sop,
         find_similar_cases=tools.find_similar_cases,
+        get_reply_guide=tools.get_reply_guide,
         fetch_sop_section=db.fetch_sop_section,
         embed_query=lambda text: embed([text], role="query")[0],
         llm=OpenAICompatibleLLM(settings),
@@ -146,30 +151,59 @@ def tool_specs(candidates: list[str], critical: bool) -> list[dict]:
     return specs
 
 
+@dataclass
+class Evidence:
+    """Pasal yang benar-benar diambil selama satu sesi; dasar pemeriksaan jawaban."""
+
+    allowed_refs: set[str] = field(default_factory=set)
+    searched_types: set[str] = field(default_factory=set)
+    # Pasal kategori (bukan SOP-00) dengan similarity >= ambang, per jenis keluhan.
+    above_by_type: dict[str, set[str]] = field(default_factory=dict)
+    # Pasal panduan balasan (SOP-0X.5 dan .6) per jenis keluhan.
+    guide_by_type: dict[str, list[str]] = field(default_factory=dict)
+
+
+def required_decision(
+    output: AgentOutput, critical: bool, evidence: Evidence, threshold: float
+) -> tuple[Decision, str]:
+    """Keputusan yang diwajibkan PRD 7.2, beserta pesan aturannya bila dilanggar."""
+    if critical:
+        return "escalate", "[PRD 7.2 kritis] urgensi kritis wajib escalate, draft_reply null."
+    above = sorted(evidence.above_by_type.get(output.category, set()))
+    if not above:
+        return "escalate", (
+            f"[PRD 7.2 ambang] tidak ada pasal {output.category} dengan similarity >= "
+            f"{threshold} (pasal SOP-00 tidak dihitung); wajib escalate, draft_reply null."
+        )
+    return "handle", (
+        f"[PRD 7.2 handle] pasal {output.category} di atas ambang tersedia ({above}); "
+        "keluhan bukan kritis, jadi wajib handle dengan draft_reply."
+    )
+
+
 def check_answer(
-    output: AgentOutput, state: AgentState, allowed_refs: set[str],
-    above_refs: set[str], threshold: float,
+    output: AgentOutput, state: AgentState, evidence: Evidence, threshold: float
 ) -> str | None:
-    """Periksa jawaban LLM terhadap fakta dan aturan PRD 7.2; kembalikan pesan penolakan."""
+    """Periksa jawaban LLM; kembalikan pesan yang menyebut aturan yang dilanggar."""
     classification = state["classification"]
     if output.urgency != classification["urgency"]:
-        return f"urgency harus sama dengan hasil klasifikasi: {classification['urgency']}"
+        return f"[urgensi] urgency harus sama dengan hasil klasifikasi: {classification['urgency']}"
     if output.category not in classification["candidate_types"]:
-        return f"category harus salah satu dari {classification['candidate_types']}"
-    unknown = sorted(set(output.sop_refs) - allowed_refs)
+        return f"[kategori] category harus salah satu dari {classification['candidate_types']}"
+    unknown = sorted(set(output.sop_refs) - evidence.allowed_refs)
     if unknown:
-        return f"sop_refs memuat pasal yang tidak diambil pada sesi ini: {unknown}"
-    if state["critical"]:
-        if output.decision != "escalate":
-            return "Keluhan kritis wajib escalate (PRD 7.2)."
-        if f"| {output.escalate_to} |" not in state["routing_matrix"]:
-            return "escalate_to harus persis nama unit pada matriks SOP-00.3."
-        return None
-    if output.decision == "handle" and not set(output.sop_refs) & above_refs:
-        return (
-            f"decision handle wajib merujuk minimal satu pasal dengan similarity >= {threshold}."
-            " Bila tidak ada, decision wajib escalate (PRD 7.2)."
-        )
+        return f"[referensi] sop_refs memuat pasal yang tidak diambil pada sesi ini: {unknown}"
+    if f"| {output.route_to} |" not in state["routing_matrix"]:
+        return f"[route_to] {output.route_to!r} bukan nama unit persis pada matriks SOP-00.3."
+    if not state["critical"] and output.category not in evidence.searched_types:
+        return f"[cari SOP] search_sop untuk category {output.category} belum dipanggil."
+    decision, rule = required_decision(output, state["critical"], evidence, threshold)
+    if output.decision != decision:
+        return rule
+    if decision == "handle":
+        missing = [s for s in evidence.guide_by_type[output.category] if s not in output.sop_refs]
+        if missing:
+            return f"[panduan balasan] decision handle wajib mencantumkan {missing} di sop_refs."
     return None
 
 
@@ -181,8 +215,7 @@ class AgentRun:
         self.complaint_id: int | None = None
         self.step_no = 0
         self.tool_sequence: list[str] = []
-        self.allowed_refs: set[str] = set()
-        self.above_refs: set[str] = set()
+        self.evidence = Evidence()
         self.llm_steps = 0
 
     # --- pencatatan -------------------------------------------------------
@@ -240,7 +273,7 @@ class AgentRun:
             category=None,
             urgency=classification["urgency"],
             decision="escalate",
-            escalate_to=OUT_OF_SCOPE_ESCALATE_TO,
+            route_to=OUT_OF_SCOPE_ROUTE_TO,
             reason=(
                 f"Di luar cakupan v1: aspek Triage {classification['aspect']!r} tidak memetakan"
                 " ke empat jenis keluhan PRD 7.1. Diteruskan ke petugas sesuai SOP-00.1."
@@ -249,19 +282,15 @@ class AgentRun:
         return {"output": output}
 
     def prepare(self, state: AgentState) -> AgentState:
-        """Susun instruksi; jalur kritis memuat SOP-00.3 dari sop_chunks saat runtime."""
-        routing_matrix = ""
-        if state["critical"]:
-            routing_matrix = self.run_tool(
-                "fetch_sop_section", {"section": ROUTING_SECTION},
-                lambda: self.deps.fetch_sop_section(ROUTING_SECTION),
-            )
-            if not routing_matrix:
-                raise StepError(f"{ROUTING_SECTION} tidak ada di sop_chunks; jalankan ingest")
-            self.allowed_refs.add(ROUTING_SECTION)
-        system = prompts.critical_prompt(routing_matrix) if state["critical"] else (
-            prompts.SYSTEM_PROMPT
+        """Susun instruksi dengan matriks SOP-00.3 yang dibaca dari sop_chunks saat runtime."""
+        routing_matrix = self.run_tool(
+            "fetch_sop_section", {"section": ROUTING_SECTION},
+            lambda: self.deps.fetch_sop_section(ROUTING_SECTION),
         )
+        if not routing_matrix:
+            raise StepError(f"{ROUTING_SECTION} tidak ada di sop_chunks; jalankan ingest")
+        self.evidence.allowed_refs.add(ROUTING_SECTION)
+        system = prompts.system_prompt(routing_matrix, state["critical"])
         user = prompts.user_message(state["text"], state["classification"])
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         return {"messages": messages, "routing_matrix": routing_matrix}
@@ -329,7 +358,7 @@ class AgentRun:
         return handler(call, state), None
 
     def do_search_sop(self, call: ToolCall, state: AgentState) -> str:
-        """search_sop untuk tepat satu kandidat; tandai pasal yang melewati ambang."""
+        """search_sop untuk tepat satu kandidat, ditambah panduan balasan jenis itu."""
         try:
             args = SearchSopArgs.model_validate_json(call.arguments)
         except ValidationError as exc:
@@ -337,24 +366,42 @@ class AgentRun:
         candidates = state["classification"]["candidate_types"]
         if args.complaint_type not in candidates:
             return self.reject(call, f"complaint_type harus salah satu dari {candidates}")
+
         def search() -> list[dict]:
             return self.annotate(
-                self.deps.search_sop(args.query, complaint_type=args.complaint_type)
+                args.complaint_type,
+                self.deps.search_sop(args.query, complaint_type=args.complaint_type),
             )
 
         results = self.run_tool("search_sop", args.model_dump(), search)
-        return json.dumps(results, ensure_ascii=False)
+        guide = self.reply_guide(args.complaint_type)
+        return json.dumps({"pasal": results, "panduan_balasan": guide}, ensure_ascii=False)
 
-    def annotate(self, results: list[dict]) -> list[dict]:
-        """Tambahkan above_threshold dan catat pasal yang boleh dirujuk."""
+    def annotate(self, complaint_type: str, results: list[dict]) -> list[dict]:
+        """Tambahkan above_threshold dan catat bukti; pasal SOP-00 tidak dihitung ambang."""
+        ev = self.evidence
+        ev.searched_types.add(complaint_type)
+        above_set = ev.above_by_type.setdefault(complaint_type, set())
         annotated = []
         for row in results:
             above = row["similarity"] >= self.deps.threshold
-            self.allowed_refs.add(row["section"])
-            if above:
-                self.above_refs.add(row["section"])
+            ev.allowed_refs.add(row["section"])
+            if above and not row["section"].startswith(GENERAL_SOP_PREFIX):
+                above_set.add(row["section"])
             annotated.append({**row, "above_threshold": above})
         return annotated
+
+    def reply_guide(self, complaint_type: str) -> list[dict]:
+        """Ambil SOP-0X.5 dan .6 sekali per jenis; bukan pilihan LLM, tetap dicatat."""
+        if complaint_type in self.evidence.guide_by_type:
+            return []
+        guide = self.run_tool(
+            "get_reply_guide", {"complaint_type": complaint_type},
+            lambda: self.deps.get_reply_guide(complaint_type),
+        )
+        self.evidence.guide_by_type[complaint_type] = [row["section"] for row in guide]
+        self.evidence.allowed_refs.update(row["section"] for row in guide)
+        return guide
 
     def do_find_similar(self, call: ToolCall, state: AgentState) -> str:
         try:
@@ -373,9 +420,7 @@ class AgentRun:
             output = AgentOutput.model_validate_json(call.arguments)
         except ValidationError as exc:
             return self.reject(call, f"Jawaban tidak sesuai skema: {exc}"), None
-        problem = check_answer(
-            output, state, self.allowed_refs, self.above_refs, self.deps.threshold
-        )
+        problem = check_answer(output, state, self.evidence, self.deps.threshold)
         if problem:
             return self.reject(call, problem), None
         self.log("submit_answer", output.model_dump(), {"accepted": True})

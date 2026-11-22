@@ -89,8 +89,8 @@ class PostgresAuditStore:
         """Simpan keputusan akhir. guard_flags kosong sampai guard.py dikerjakan."""
         with get_conn() as conn:
             conn.execute(
-                "INSERT INTO actions (complaint_id, decision, escalate_to, reason,"
+                "INSERT INTO actions (complaint_id, decision, route_to, reason,"
                 " draft_reply, sop_refs, guard_flags) VALUES (%s, %s, %s, %s, %s, %s, '{}')",
-                (complaint_id, output.decision, output.escalate_to, output.reason,
+                (complaint_id, output.decision, output.route_to, output.reason,
                  output.draft_reply, output.sop_refs),
             )

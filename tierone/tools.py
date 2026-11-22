@@ -1,7 +1,8 @@
 """Tiga tool agent: classify_complaint, search_sop, dan find_similar_cases.
 
 Ketiganya murni: tidak mencatat ke agent_steps dan tidak memutuskan eskalasi.
-Keduanya tugas loop agent.
+Keduanya tugas loop agent. get_reply_guide di file ini bukan tool pilihan LLM:
+loop memanggilnya otomatis setiap kali search_sop dipanggil untuk suatu jenis.
 """
 
 from __future__ import annotations
@@ -26,7 +27,9 @@ COMPLAINT_TYPES: frozenset[str] = frozenset(
 ASPECT_TO_TYPES: dict[str, list[str]] = {
     # Triage menggabungkan transfer tertunda dan transaksi ditolak dalam satu aspek.
     "kualitas_transaksi": ["dana_tidak_masuk", "transaksi_gagal"],
-    "kualitas_sistem": ["aplikasi_error"],
+    # Triage juga memasukkan "tidak bisa login" dan "rekening terblokir" ke aspek ini.
+    # SOP-02.1 dan SOP-04.1 memuat aturan pembeda akun terkunci dan aplikasi error.
+    "kualitas_sistem": ["aplikasi_error", "akun_terkunci"],
     # Mencakup juga "transaksi tidak dikenal"; diputuskan tetap ke akun_terkunci saja.
     "keamanan_privasi": ["akun_terkunci"],
     # Tidak punya padanan di PRD 7.1: tampilan, fitur, biaya, layanan CS,
@@ -150,8 +153,36 @@ def search_sop(
     ]
 
 
+# Pasal panduan balasan tiap SOP kategori: .5 "Isi balasan" dan .6 "Hal yang
+# tidak boleh dilakukan". Dicari berdasarkan nomor pasal, bukan similarity.
+REPLY_GUIDE_SUFFIXES: tuple[str, str] = (".5", ".6")
+
+REPLY_GUIDE_SQL = """
+SELECT section, title, content
+FROM sop_chunks
+WHERE complaint_type = %(type)s AND (section LIKE %(p5)s OR section LIKE %(p6)s)
+ORDER BY section
+"""
+
+
+def get_reply_guide(complaint_type: str) -> list[dict]:
+    """Ambil pasal "Isi balasan" dan "Hal yang tidak boleh dilakukan" satu jenis keluhan.
+
+    Melempar LookupError bila kedua pasal tidak lengkap di sop_chunks.
+    """
+    (ctype,) = normalize_types(complaint_type)
+    p5, p6 = ("%" + suffix for suffix in REPLY_GUIDE_SUFFIXES)
+    params = {"type": ctype, "p5": p5, "p6": p6}
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(REPLY_GUIDE_SQL, params)
+        rows = cur.fetchall()
+    if len(rows) != len(REPLY_GUIDE_SUFFIXES):
+        raise LookupError(f"Pasal panduan balasan untuk {ctype} tidak lengkap: {len(rows)} dari 2")
+    return [{"section": sec, "title": title, "content": content} for sec, title, content in rows]
+
+
 FIND_SIMILAR_SQL = """
-SELECT text, decision, escalate_to, 1 - (embedding <=> %(vec)s) AS similarity
+SELECT text, decision, route_to, 1 - (embedding <=> %(vec)s) AS similarity
 FROM v_past_cases
 ORDER BY embedding <=> %(vec)s
 LIMIT %(k)s
@@ -170,6 +201,6 @@ def find_similar_cases(text: str, k: int = 3) -> list[dict]:
         cur.execute(FIND_SIMILAR_SQL, {"vec": vector, "k": k})
         rows = cur.fetchall()
     return [
-        {"text": t, "decision": decision, "escalate_to": escalate_to, "similarity": float(sim)}
-        for t, decision, escalate_to, sim in rows
+        {"text": t, "decision": decision, "route_to": route_to, "similarity": float(sim)}
+        for t, decision, route_to, sim in rows
     ]

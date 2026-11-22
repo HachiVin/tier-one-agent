@@ -27,10 +27,14 @@ tierone/
   db.py           koneksi Postgres, pencatatan audit
   embed.py        embedding dan pencarian pgvector
   config.py       baca .env
+  prompts.py      instruksi sistem dan deskripsi tool untuk LLM
+  llm.py          klien LLM tool-calling, endpoint kompatibel OpenAI
 app/main.py       FastAPI, endpoint /handle dan /health
 sql/schema.sql    skema database
 docs/sop/         dokumen SOP, sumber knowledge base
+docs/progress.md  status terakhir dan masalah terbuka
 scripts/          ingest SOP, jalankan eval
+  compare_embed.py  pengukuran dua model embedding atas 10 query berlabel
 tests/            pytest
 data/eval/        set uji
 ```

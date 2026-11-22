@@ -22,16 +22,21 @@ COMPLAINT_TYPES: dict[str, str | None] = {
     "04": "aplikasi_error",
 }
 
+# Pasal yang isinya tidak boleh dikutip ke nasabah (PRD 7.3): target waktu
+# penyelesaian internal. Tetap disimpan, tapi ditandai internal_only.
+INTERNAL_SECTIONS: frozenset[str] = frozenset({"SOP-01.4", "SOP-02.4", "SOP-03.4", "SOP-04.4"})
+
 ARTICLE_HEADING = re.compile(r"^## (SOP-\d{2}\.\d+)\s+(.+?)\s*$")
 ANY_HEADING = re.compile(r"^#{1,6} ")
 
 UPSERT_SQL = """
-INSERT INTO sop_chunks (doc, section, title, content, complaint_type, embedding)
-VALUES (%s, %s, %s, %s, %s, %s)
+INSERT INTO sop_chunks (doc, section, title, content, complaint_type, internal_only, embedding)
+VALUES (%s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (doc, section) DO UPDATE SET
     title = EXCLUDED.title,
     content = EXCLUDED.content,
     complaint_type = EXCLUDED.complaint_type,
+    internal_only = EXCLUDED.internal_only,
     embedding = EXCLUDED.embedding
 """
 
@@ -79,6 +84,11 @@ def complaint_type_for(filename: str) -> str | None:
     return COMPLAINT_TYPES[prefix]
 
 
+def is_internal(section: str) -> bool:
+    """True bila pasal hanya untuk petugas dan tidak boleh masuk draf balasan."""
+    return section in INTERNAL_SECTIONS
+
+
 def ingest_file(conn: psycopg.Connection, path: Path) -> int:
     """Embed seluruh pasal satu file lalu upsert ke sop_chunks; kembalikan jumlahnya."""
     import numpy as np
@@ -91,7 +101,7 @@ def ingest_file(conn: psycopg.Connection, path: Path) -> int:
     ctype = complaint_type_for(path.name)
     vectors = embed([s.content for s in sections])
     rows = [
-        (path.name, s.section, s.title, s.content, ctype, np.asarray(vec))
+        (path.name, s.section, s.title, s.content, ctype, is_internal(s.section), np.asarray(vec))
         for s, vec in zip(sections, vectors, strict=True)
     ]
     with conn.cursor() as cur:

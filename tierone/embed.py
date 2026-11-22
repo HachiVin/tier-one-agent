@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 from functools import lru_cache
-
-from sentence_transformers import SentenceTransformer
+from typing import TYPE_CHECKING
 
 from tierone.config import load_settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 
 @lru_cache(maxsize=1)
 def get_model() -> SentenceTransformer:
-    """Muat model embedding sekali per proses, lalu pakai ulang."""
+    """Muat model embedding sekali per proses, lalu pakai ulang.
+
+    Import ditunda ke sini supaya modul lain (dan pytest) tidak ikut memuat torch.
+    """
+    from sentence_transformers import SentenceTransformer
+
     return SentenceTransformer(load_settings().embed_model)
 
 

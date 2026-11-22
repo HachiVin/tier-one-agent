@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from scripts.ingest_sop import complaint_type_for, parse_sections
+from scripts.ingest_sop import INTERNAL_SECTIONS, complaint_type_for, is_internal, parse_sections
 
 SAMPLE = """# SOP-09 — Contoh
 
@@ -64,3 +64,10 @@ def test_complaint_type_for(filename: str, expected: str | None) -> None:
 def test_complaint_type_for_unknown_prefix() -> None:
     with pytest.raises(ValueError):
         complaint_type_for("99-lain.md")
+
+
+def test_is_internal_marks_only_time_target_articles() -> None:
+    assert sorted(INTERNAL_SECTIONS) == ["SOP-01.4", "SOP-02.4", "SOP-03.4", "SOP-04.4"]
+    assert is_internal("SOP-01.4")
+    assert not is_internal("SOP-01.3")
+    assert not is_internal("SOP-00.4")

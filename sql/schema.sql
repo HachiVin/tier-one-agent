@@ -58,9 +58,15 @@ CREATE TABLE IF NOT EXISTS sop_chunks (
     title         TEXT        NOT NULL,
     content       TEXT        NOT NULL,
     complaint_type TEXT,                    -- salah satu dari empat jenis di PRD 7.1
+    -- Pasal yang isinya tidak boleh dikutip ke nasabah (PRD 7.3), misalnya
+    -- target waktu internal. search_sop mengecualikannya secara default.
+    internal_only BOOLEAN     NOT NULL DEFAULT false,
     embedding     vector(384) NOT NULL,
     UNIQUE (doc, section)
 );
+
+-- Migrasi untuk database yang dibuat sebelum kolom internal_only ada.
+ALTER TABLE sop_chunks ADD COLUMN IF NOT EXISTS internal_only BOOLEAN NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_complaints_received ON complaints (received_at DESC);
 CREATE INDEX IF NOT EXISTS idx_actions_complaint   ON actions (complaint_id);

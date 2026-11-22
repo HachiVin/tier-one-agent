@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+langgraph
+langchain-core
+openai
+pydantic
+psycopg[binary]
+pgvector
+sentence-transformers
+python-dotenv
+httpx

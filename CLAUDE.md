@@ -1,0 +1,91 @@
+# Tier One — aturan project
+
+Baca `PRD.md` sebelum mengerjakan apa pun. Dokumen itu yang menentukan apa yang
+dibangun dan apa yang sengaja tidak. Kalau sebuah permintaan bertentangan
+dengannya, bilang, jangan diam-diam mengikuti permintaannya.
+
+## Apa ini
+
+Agent penanganan lini pertama keluhan nasabah. Agent menerima satu keluhan,
+mengklasifikasikannya lewat layanan lain, mencari prosedur yang berlaku,
+menyusun draf balasan, lalu memutuskan ditangani sendiri atau dieskalasi ke
+manusia.
+
+Ini **layanan terpisah**. Complaint Triage adalah sistem lain yang dipanggil
+lewat HTTP. Jangan pernah mengakses database atau file miliknya secara langsung.
+
+## Struktur
+
+```
+tierone/
+  agent.py        graph LangGraph, loop, keputusan eskalasi
+  tools.py        tiga tool agent
+  schema.py       model Pydantic untuk keluaran terstruktur
+  guard.py        pemeriksa pola terlarang pada draf balasan
+  db.py           koneksi Postgres, pencatatan audit
+  embed.py        embedding dan pencarian pgvector
+  config.py       baca .env
+app/main.py       FastAPI, endpoint /handle dan /health
+sql/schema.sql    skema database
+docs/sop/         dokumen SOP, sumber knowledge base
+scripts/          ingest SOP, jalankan eval
+tests/            pytest
+data/eval/        set uji
+```
+
+## Perintah
+
+```powershell
+docker compose up -d                    # n8n + postgres
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8100
+pytest
+ruff check .
+python scripts/ingest_sop.py            # isi tabel sop_chunks
+python scripts/run_eval.py              # hasilkan angka di PRD bagian 4
+```
+
+Port 8100 dipakai supaya tidak bentrok dengan Complaint Triage di 8000.
+
+## Aturan kode
+
+- Python 3.12, type hint di setiap fungsi publik
+- Nama fungsi dan variabel bahasa Inggris, komentar dan docstring bahasa Indonesia
+- Fungsi maksimal sekitar 40 baris; kalau lebih, pecah
+- Pydantic untuk setiap keluaran LLM, jangan pernah mem-parsing JSON manual
+- Setiap pemanggilan tool dicatat ke tabel `agent_steps`, tanpa kecuali
+- Satu perubahan, satu test
+
+## Yang tidak boleh diubah
+
+- `PRD.md` — hanya pengguna yang mengubahnya
+- Nama tabel dan kolom di `sql/schema.sql` tanpa diminta
+- Batas langkah agent, tetap 6
+- Tiga larangan isi draf di `guard.py` (lihat PRD bagian 7.3)
+
+## Keamanan
+
+- Semua kunci dari `.env`, tidak pernah ditulis di kode atau di test
+- `.env` masuk `.gitignore`, hanya `.env.example` yang di-commit
+- Tidak ada data pribadi nasabah di repo; keluhan uji berasal dari ulasan publik
+- Dokumen SOP bersifat fiktif dan boleh dipublikasikan
+
+## Aturan operasional yang sudah diputuskan
+
+Ketiganya berasal dari PRD bagian 7 dan tidak boleh diubah tanpa izin:
+
+1. **Cakupan** — hanya empat jenis keluhan: dana tidak masuk, akun terkunci,
+   transaksi gagal, aplikasi error. Di luar itu selalu dieskalasi.
+2. **Eskalasi** — eskalasi bila urgensi kritis, atau tidak ada pasal SOP yang
+   melewati ambang kemiripan.
+3. **Larangan draf** — draf tidak boleh memuat nominal uang, janji waktu
+   penyelesaian, atau pengakuan kesalahan pihak bank.
+
+## Cara kerja dengan dua Claude
+
+Spesifikasi, keputusan, dan isi dokumen SOP ditulis di percakapan terpisah,
+lalu masuk ke repo ini sebagai file. Repo inilah sumber kebenarannya.
+
+Kalau menemukan sesuatu yang bertentangan antara `PRD.md` dan permintaan di
+sesi ini, sebutkan dan minta kejelasan. Jangan menebak.

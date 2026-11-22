@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from scripts.ingest_sop import INTERNAL_SECTIONS, complaint_type_for, is_internal, parse_sections
+from scripts.ingest_sop import (
+    INTERNAL_SECTIONS,
+    SOP_DIR,
+    chunk_rows,
+    complaint_type_for,
+    is_internal,
+    parse_sections,
+)
 
 SAMPLE = """# SOP-09 — Contoh
 
@@ -71,3 +78,16 @@ def test_is_internal_marks_only_time_target_articles() -> None:
     assert is_internal("SOP-01.4")
     assert not is_internal("SOP-01.3")
     assert not is_internal("SOP-00.4")
+
+
+def all_chunk_rows() -> list:
+    return [row for path in sorted(SOP_DIR.glob("*.md")) for row in chunk_rows(path)]
+
+
+def test_only_general_sop_has_null_complaint_type() -> None:
+    # NULL berarti "berlaku umum" dan ikut di semua filter search_sop; pasal yang
+    # lupa diberi jenis akan bocor ke semua jenis tanpa ketahuan.
+    general = [r for r in all_chunk_rows() if r.complaint_type is None]
+    assert len(general) == 6
+    assert {r.doc for r in general} == {"00-umum.md"}
+    assert all(r.section.startswith("SOP-00.") for r in general)

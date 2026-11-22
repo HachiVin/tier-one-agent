@@ -153,32 +153,45 @@ def search_sop(
     ]
 
 
-# Pasal panduan balasan tiap SOP kategori: .5 "Isi balasan" dan .6 "Hal yang
-# tidak boleh dilakukan". Dicari berdasarkan nomor pasal, bukan similarity.
+# Pasal tiap SOP kategori yang diambil berdasarkan nomor, bukan similarity.
+# .1 "Definisi" untuk jalur kritis; .5 "Isi balasan" dan .6 "Hal yang tidak
+# boleh dilakukan" sebagai panduan balasan.
+DEFINITION_SUFFIX = ".1"
 REPLY_GUIDE_SUFFIXES: tuple[str, str] = (".5", ".6")
 
-REPLY_GUIDE_SQL = """
+SECTIONS_BY_SUFFIX_SQL = """
 SELECT section, title, content
 FROM sop_chunks
-WHERE complaint_type = %(type)s AND (section LIKE %(p5)s OR section LIKE %(p6)s)
+WHERE complaint_type = %(type)s AND right(section, length(%(suffix)s)) = ANY(%(suffixes)s)
 ORDER BY section
 """
 
 
-def get_reply_guide(complaint_type: str) -> list[dict]:
-    """Ambil pasal "Isi balasan" dan "Hal yang tidak boleh dilakukan" satu jenis keluhan.
+def sections_by_suffix(complaint_type: str, suffixes: tuple[str, ...]) -> list[dict]:
+    """Ambil pasal satu jenis keluhan berdasarkan akhiran nomornya, misalnya ".5".
 
-    Melempar LookupError bila kedua pasal tidak lengkap di sop_chunks.
+    Melempar LookupError bila jumlah pasal yang ditemukan tidak sama dengan yang diminta.
     """
     (ctype,) = normalize_types(complaint_type)
-    p5, p6 = ("%" + suffix for suffix in REPLY_GUIDE_SUFFIXES)
-    params = {"type": ctype, "p5": p5, "p6": p6}
+    params = {"type": ctype, "suffix": suffixes[0], "suffixes": list(suffixes)}
     with get_conn() as conn, conn.cursor() as cur:
-        cur.execute(REPLY_GUIDE_SQL, params)
+        cur.execute(SECTIONS_BY_SUFFIX_SQL, params)
         rows = cur.fetchall()
-    if len(rows) != len(REPLY_GUIDE_SUFFIXES):
-        raise LookupError(f"Pasal panduan balasan untuk {ctype} tidak lengkap: {len(rows)} dari 2")
+    if len(rows) != len(suffixes):
+        raise LookupError(
+            f"Pasal {list(suffixes)} untuk {ctype} tidak lengkap: {len(rows)} dari {len(suffixes)}"
+        )
     return [{"section": sec, "title": title, "content": content} for sec, title, content in rows]
+
+
+def get_reply_guide(complaint_type: str) -> list[dict]:
+    """Pasal "Isi balasan" dan "Hal yang tidak boleh dilakukan" satu jenis keluhan."""
+    return sections_by_suffix(complaint_type, REPLY_GUIDE_SUFFIXES)
+
+
+def get_definition(complaint_type: str) -> dict:
+    """Pasal "Definisi" satu jenis keluhan; dipakai jalur kritis untuk memilih kategori."""
+    return sections_by_suffix(complaint_type, (DEFINITION_SUFFIX,))[0]
 
 
 FIND_SIMILAR_SQL = """

@@ -63,13 +63,17 @@ dieskalasi: langsung diteruskan ke petugas tanpa draf balasan otomatis.
 
 Tugasmu hanya memilih category, unit penerusan, dan menuliskan alasannya:
 1. decision wajib escalate dan draft_reply wajib null.
-2. category dipilih dari candidate_types.
+2. category dipilih dari candidate_types berdasarkan pasal Definisi di bawah,
+   bukan tebakan. Aturan pembeda antarjenis ada di pasal itu.
 3. Boleh memanggil find_similar_cases bila membantu memilih unit.
-4. sop_refs boleh berisi SOP-00.3.
+4. sop_refs boleh berisi SOP-00.3 dan pasal Definisi yang kamu pakai.
 5. Akhiri dengan memanggil submit_answer.
 
 Matriks unit penerusan (SOP-00.3, dibaca dari basis pengetahuan):
-{routing_matrix}"""
+{routing_matrix}
+
+Pasal Definisi tiap kandidat jenis keluhan (dibaca dari basis pengetahuan):
+{definitions}"""
 
 TOOL_DESCRIPTIONS: dict[str, str] = {
     "search_sop": "Cari pasal SOP yang relevan untuk satu jenis keluhan. Pasal SOP-00 "
@@ -82,13 +86,25 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
 NUDGE_SUBMIT = "Gunakan tool yang tersedia. Bila sudah cukup, panggil submit_answer."
 
 
-def system_prompt(routing_matrix: str, critical: bool) -> str:
-    """Instruksi sistem dengan matriks SOP-00.3 yang dibaca saat runtime."""
+def format_sections(sections: list[dict]) -> str:
+    """Tulis daftar pasal sebagai blok teks: kode, judul, lalu isinya."""
+    return "\n\n".join(f"{s['section']} {s['title']}\n{s['content']}" for s in sections)
+
+
+def system_prompt(
+    routing_matrix: str, critical: bool, definitions: list[dict] | None = None
+) -> str:
+    """Instruksi sistem dengan pasal yang dibaca saat runtime.
+
+    Jalur normal memuat matriks SOP-00.3; jalur kritis memuat matriks itu
+    ditambah pasal Definisi tiap kandidat.
+    """
     template = CRITICAL_PROMPT_TEMPLATE if critical else SYSTEM_PROMPT_TEMPLATE
     return template.format(
         routing_vs_escalation=ROUTING_VS_ESCALATION,
         draft_prohibitions=DRAFT_PROHIBITIONS,
         routing_matrix=routing_matrix,
+        definitions=format_sections(definitions or []),
     )
 
 

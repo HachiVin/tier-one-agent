@@ -18,7 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
 from tierone import prompts
-from tierone.llm import LLMReply, ToolCall
+from tierone.llm import LLMReply, NoToolCallError, ToolCall
 from tierone.schema import AgentOutput, AgentResult, Decision, FindSimilarArgs, SearchSopArgs
 
 # Batas langkah agent, tetap 6 (PRD 6; CLAUDE.md melarang mengubahnya).
@@ -63,6 +63,7 @@ class AgentDeps:
     search_sop: Callable[..., list[dict]]
     find_similar_cases: Callable[[str], list[dict]]
     get_reply_guide: Callable[[str], list[dict]]
+    get_definition: Callable[[str], dict]
     fetch_sop_section: Callable[[str], str | None]
     embed_query: Callable[[str], list[float]]
     llm: Callable[[list[dict], list[dict]], LLMReply]
@@ -102,6 +103,7 @@ def default_deps() -> AgentDeps:
         search_sop=tools.search_sop,
         find_similar_cases=tools.find_similar_cases,
         get_reply_guide=tools.get_reply_guide,
+        get_definition=tools.get_definition,
         fetch_sop_section=db.fetch_sop_section,
         embed_query=lambda text: embed([text], role="query")[0],
         llm=OpenAICompatibleLLM(settings),
@@ -290,10 +292,23 @@ class AgentRun:
         if not routing_matrix:
             raise StepError(f"{ROUTING_SECTION} tidak ada di sop_chunks; jalankan ingest")
         self.evidence.allowed_refs.add(ROUTING_SECTION)
-        system = prompts.system_prompt(routing_matrix, state["critical"])
+        definitions = self.definitions(state) if state["critical"] else []
+        system = prompts.system_prompt(routing_matrix, state["critical"], definitions)
         user = prompts.user_message(state["text"], state["classification"])
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         return {"messages": messages, "routing_matrix": routing_matrix}
+
+    def definitions(self, state: AgentState) -> list[dict]:
+        """Jalur kritis: pasal Definisi (SOP-0X.1) tiap kandidat, diambil berdasarkan nomor."""
+        result = []
+        for ctype in state["classification"]["candidate_types"]:
+            definition = self.run_tool(
+                "get_definition", {"complaint_type": ctype},
+                lambda ctype=ctype: self.deps.get_definition(ctype),
+            )
+            self.evidence.allowed_refs.add(definition["section"])
+            result.append(definition)
+        return result
 
     def call_llm(self, state: AgentState) -> AgentState:
         """Satu langkah agent: LLM memilih tool berikutnya."""
@@ -302,6 +317,13 @@ class AgentRun:
         started = time.perf_counter()
         try:
             reply = self.deps.llm(state["messages"], specs)
+        except NoToolCallError as exc:
+            # Model membalas teks walau tool wajib: dicatat, dihitung satu langkah,
+            # lalu run_tools mengirim NUDGE_SUBMIT karena pending kosong.
+            ms = int((time.perf_counter() - started) * 1000)
+            self.log(None, {"llm_step": step}, None, latency_ms=ms, error=f"NoToolCallError: {exc}")
+            self.llm_steps = step
+            return {"llm_steps": step, "pending": []}
         except Exception as exc:
             ms = int((time.perf_counter() - started) * 1000)
             message = f"{type(exc).__name__}: {exc}"

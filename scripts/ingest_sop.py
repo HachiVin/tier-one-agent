@@ -89,20 +89,41 @@ def is_internal(section: str) -> bool:
     return section in INTERNAL_SECTIONS
 
 
+@dataclass(frozen=True)
+class ChunkRow:
+    """Satu baris sop_chunks sebelum embedding: persis yang akan ditulis ingest."""
+
+    doc: str
+    section: str
+    title: str
+    content: str
+    complaint_type: str | None  # NULL berarti berlaku umum, ikut di semua filter
+    internal_only: bool
+
+
+def chunk_rows(path: Path) -> list[ChunkRow]:
+    """Baris sop_chunks untuk satu file SOP, tanpa embedding dan tanpa database."""
+    ctype = complaint_type_for(path.name)
+    return [
+        ChunkRow(path.name, s.section, s.title, s.content, ctype, is_internal(s.section))
+        for s in parse_sections(path.read_text(encoding="utf-8"))
+    ]
+
+
 def ingest_file(conn: psycopg.Connection, path: Path) -> int:
     """Embed seluruh pasal satu file lalu upsert ke sop_chunks; kembalikan jumlahnya."""
     import numpy as np
 
     from tierone.embed import embed
 
-    sections = parse_sections(path.read_text(encoding="utf-8"))
-    if not sections:
+    chunks = chunk_rows(path)
+    if not chunks:
         return 0
-    ctype = complaint_type_for(path.name)
-    vectors = embed([s.content for s in sections], role="passage")
+    vectors = embed([c.content for c in chunks], role="passage")
     rows = [
-        (path.name, s.section, s.title, s.content, ctype, is_internal(s.section), np.asarray(vec))
-        for s, vec in zip(sections, vectors, strict=True)
+        (c.doc, c.section, c.title, c.content, c.complaint_type, c.internal_only,
+         np.asarray(vec))
+        for c, vec in zip(chunks, vectors, strict=True)
     ]
     with conn.cursor() as cur:
         cur.executemany(UPSERT_SQL, rows)

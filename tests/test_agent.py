@@ -8,7 +8,8 @@ from typing import Any
 import pytest
 
 from tierone.agent import MAX_STEPS, STEP_LIMIT_ERROR, AgentDeps, run_agent
-from tierone.llm import LLMReply, ToolCall
+from tierone.llm import LLMReply, NoToolCallError, ToolCall
+from tierone.prompts import NUDGE_SUBMIT
 from tierone.tools import TriageError
 
 ROUTING_MATRIX = (
@@ -89,7 +90,10 @@ class ScriptedLLM:
 
     def __call__(self, messages: list[dict], tools: list[dict]) -> LLMReply:
         self.calls.append(([dict(m) for m in messages], tools))
-        return self.script.pop(0) if self.script else self.repeat
+        item = self.script.pop(0) if self.script else self.repeat
+        if isinstance(item, Exception):
+            raise item
+        return item
 
 
 def make_deps(cls: dict, llm: ScriptedLLM, sop_results: dict | None = None) -> AgentDeps:
@@ -107,6 +111,8 @@ def make_deps(cls: dict, llm: ScriptedLLM, sop_results: dict | None = None) -> A
         search_sop=search_sop,
         find_similar_cases=lambda text: [],
         get_reply_guide=get_reply_guide,
+        get_definition=lambda ctype: {"section": f"SOP-{PREFIX[ctype]}.1", "title": "Definisi",
+                                      "content": f"definisi {ctype}"},
         fetch_sop_section=lambda section: ROUTING_MATRIX,
         embed_query=lambda text: [0.0] * 384,
         llm=llm,
@@ -269,7 +275,8 @@ def test_critical_path_escalates_without_search() -> None:
     assert "search_sop" not in [t["function"]["name"] for t in tools]
     assert result.output.route_to == "Tim Fraud"
     assert result.output.draft_reply is None
-    assert result.tool_sequence == ["classify_complaint", "fetch_sop_section", "submit_answer"]
+    assert result.tool_sequence == ["classify_complaint", "fetch_sop_section", "get_definition",
+                                    "get_definition", "submit_answer"]
 
 
 def test_critical_handle_is_rejected() -> None:
@@ -306,3 +313,58 @@ def test_search_outside_candidates_is_rejected(bad_type: str) -> None:
 
     assert deps.searches == []
     assert all(s["error"] for s in deps.store.steps if s["tool"] == "search_sop")
+
+
+def test_no_tool_call_error_nudges_and_counts_one_step() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        NoToolCallError("Tool choice is required, but model did not call a tool"),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    assert result.status == "done"
+    assert result.llm_steps == 3
+    errors = [s["error"] for s in deps.store.steps if s["tool"] is None and s["error"]]
+    assert len(errors) == 1 and errors[0].startswith("NoToolCallError")
+    assert llm.calls[2][0][-1] == {"role": "user", "content": NUDGE_SUBMIT}
+
+
+def test_other_llm_errors_still_fail() -> None:
+    llm = ScriptedLLM([RuntimeError("HTTP 500")])
+    deps = make_deps(classification(["aplikasi_error"]), llm)
+    result = run_agent("force close", deps)
+
+    assert result.status == "failed"
+    assert "HTTP 500" in result.error
+
+
+def test_critical_prompt_has_definition_of_every_candidate() -> None:
+    critical = dict(category="dana_tidak_masuk", urgency="kritis", decision="escalate",
+                    route_to="Tim Fraud", reason="saldo berkurang",
+                    sop_refs=["SOP-00.3", "SOP-01.1"])
+    llm = ScriptedLLM([reply(call("submit_answer", **critical))])
+    deps = make_deps(classification(["dana_tidak_masuk", "transaksi_gagal"], "kritis"), llm)
+    result = run_agent("saldo pindah ke rekening tak dikenal", deps)
+
+    system = llm.calls[0][0][0]["content"]
+    assert "definisi dana_tidak_masuk" in system and "definisi transaksi_gagal" in system
+    assert result.status == "done"
+    assert result.output.sop_refs == ["SOP-00.3", "SOP-01.1"]
+    assert result.tool_sequence == ["classify_complaint", "fetch_sop_section", "get_definition",
+                                    "get_definition", "submit_answer"]
+    assert len(llm.calls) == 1
+
+
+def test_normal_path_does_not_fetch_definitions() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    llm = ScriptedLLM([search_call("aplikasi_error"),
+                       reply(call("submit_answer", **answer("aplikasi_error", "handle", refs)))])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    assert "get_definition" not in result.tool_sequence

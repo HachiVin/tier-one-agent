@@ -13,7 +13,10 @@ CREATE TABLE IF NOT EXISTS complaints (
     aspect        TEXT,                     -- diisi tool classify_complaint
     sentiment     TEXT,
     urgency       TEXT,
-    confidence    REAL
+    confidence    REAL,
+    -- Embedding teks keluhan. Dipakai find_similar_cases untuk mencari
+    -- keluhan lampau yang mirip. Dimensi harus sama dengan sop_chunks.
+    embedding     vector(384)
 );
 
 -- Keputusan akhir agent atas satu keluhan. Satu baris per keluhan.
@@ -66,6 +69,24 @@ CREATE INDEX IF NOT EXISTS idx_steps_complaint     ON agent_steps (complaint_id,
 -- Index pencarian vektor. Pakai cosine distance.
 CREATE INDEX IF NOT EXISTS idx_sop_embedding
     ON sop_chunks USING hnsw (embedding vector_cosine_ops);
+
+CREATE INDEX IF NOT EXISTS idx_complaints_embedding
+    ON complaints USING hnsw (embedding vector_cosine_ops);
+
+-- Kasus lampau untuk find_similar_cases: keluhan yang sudah selesai ditangani.
+-- Tidak ada tabel terpisah; riwayat sistem ini sendiri yang jadi sumbernya.
+CREATE OR REPLACE VIEW v_past_cases AS
+SELECT c.id,
+       c.text,
+       c.urgency,
+       c.embedding,
+       a.decision,
+       a.escalate_to,
+       a.sop_refs,
+       a.created_at
+FROM complaints c
+JOIN actions a ON a.complaint_id = c.id
+WHERE c.embedding IS NOT NULL;
 
 -- Ringkasan untuk dashboard dan eval.
 CREATE OR REPLACE VIEW v_handling AS

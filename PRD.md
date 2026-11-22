@@ -51,6 +51,9 @@ Angka ditetapkan sebelum membangun.
 | Ukuran | Target | Cara mengukur |
 | --- | --- | --- |
 | Akurasi keputusan eskalasi | di atas 85% | 150 keluhan uji, kebenaran diturunkan dari 400 label manual |
+| Ketepatan kategori, aspek transaksi | di atas 80% | keluhan uji beraspek `kualitas_transaksi`, kategorinya dilabel manual: dana tidak masuk atau transaksi gagal |
+| Transaksi tak dikenal diteruskan ke Tim Fraud | seluruhnya | keluhan uji yang menyebut transaksi tidak dikenal, dicek `route_to`-nya |
+| Pemisahan keluhan dalam dan luar cakupan | dicatat, menjadi dasar ambang 7.2 | skor pasal teratas keluhan dalam cakupan dibandingkan dengan keluhan di luar cakupan |
 | Keluhan tertangani otomatis | dicatat berdampingan dengan angka di atas | persentase yang tidak dieskalasi |
 | Akurasi rujukan SOP | di atas 80% | 30 pertanyaan, dicek apakah pasal yang dirujuk benar |
 | Balasan tanpa klaim mengarang | di atas 95% | setiap klaim prosedural harus bisa ditelusuri ke SOP yang diambil |
@@ -70,6 +73,10 @@ Angka ditetapkan sebelum membangun.
 Label manual itu dibuat sendiri oleh satu annotator pada project sebelumnya,
 dan itu tetap jadi batasannya.
 
+Definisi kritis pada SOP-00.2 disalin dari panduan anotasi Complaint Triage.
+Dengan begitu label manual, SOP, dan aturan agent memakai satu definisi yang
+sama, dan label manual tetap sah sebagai kebenaran eval.
+
 ## 6. Arsitektur dan alasannya
 
 ```
@@ -84,8 +91,22 @@ n8n (webhook)
 ```
 
 **Keluaran agent** berupa struktur tetap: kategori, urgensi, tindakan
-(tangani/eskalasi), tujuan eskalasi, draf balasan, alasan keputusan, dan daftar
-pasal SOP yang dirujuk.
+(tangani/eskalasi), unit tujuan penerusan, draf balasan, alasan keputusan, dan
+daftar pasal SOP yang dirujuk.
+
+Unit tujuan selalu terisi, karena setiap keluhan diteruskan ke unit sesuai
+SOP-00.3, termasuk yang ditangani otomatis. **Eskalasi berarti nasabah tidak
+mendapat draf otomatis**, bukan berarti keluhannya diteruskan.
+
+**Konteks yang disertakan kode, bukan dipilih model:**
+
+- Matriks unit SOP-00.3, di setiap keluhan
+- Pasal Definisi tiap kandidat jenis, di jalur kritis
+- Pasal Isi balasan dan Hal yang tidak boleh dilakukan, setiap kali SOP suatu
+  jenis dicari
+
+Semuanya diambil berdasarkan nomor pasal, bukan kemiripan, karena isinya selalu
+dibutuhkan dan tidak perlu dinilai.
 
 **Pilihan dan alasannya:**
 
@@ -96,9 +117,16 @@ pasal SOP yang dirujuk.
 | LangGraph | Sudah dipakai di project sebelumnya, pola loop-nya terbukti | Rantai tetap — tidak bisa mengubah urutan sesuai temuan |
 | n8n hanya sebagai pemicu dan pengirim | Logika tetap di kode supaya bisa dites dan terlihat di repo | Seluruh alur di dalam n8n — tidak bisa di-diff, tidak bisa di-pytest |
 | Draf, bukan kirim | Satu balasan salah ke nasabah lebih mahal daripada sepuluh draf yang perlu disunting | Kirim otomatis |
+| Model embedding `multilingual-e5-small` | Dipilih dari pengukuran: pasal benar di posisi 1 pada 7 dari 10 query berlabel, melawan 3 dari 10 | `paraphrase-multilingual-MiniLM`, yang dilatih untuk kemiripan simetris, bukan pencarian |
+| Pasal batas waktu internal dikecualikan dari pencarian | Pasal itu memuat angka yang dilarang disampaikan ke nasabah | Mengandalkan pemeriksa draf saja |
+| Hasil klasifikasi menyaring pencarian SOP | Dua SOP yang dibedakan oleh satu aturan bisnis tidak bisa dipisahkan oleh kemiripan teks | Pencarian SOP tanpa saringan |
+| Keputusan tangani/eskalasi ditegakkan kode | Aturannya pasti (7.2), jadi tidak perlu dinilai model. Model mengerjakan yang butuh penilaian: kategori, unit, dan draf | Menyerahkan keputusan ke model |
+| Urgensi dari Complaint Triage, definisi kritis SOP disamakan | Label eval, SOP, dan aturan agent memakai satu definisi | Urgensi diputuskan model dari SOP, yang menuntut label ulang dan berisiko pada kasus penipuan |
 
 **Cabang yang membuatnya agent, bukan pipeline:** urgensi kritis membuat agent
-melewati pencarian SOP dan langsung menyusun eskalasi. Keluhan yang tidak jelas
+melewati pencarian SOP dan langsung menyusun eskalasi. Bila klasifikasi memberi
+dua kandidat jenis, agent mencari SOP untuk tiap kandidat secara terpisah, lalu
+memilih berdasarkan aturan pembeda di pasal Definisi. Keluhan yang tidak jelas
 memicu pencarian kasus serupa lebih dulu. Keluhan biasa menempuh jalur penuh.
 Urutan tool ditentukan saat berjalan, bukan ditulis di kode.
 
@@ -112,11 +140,24 @@ Alasan memilih empat, bukan dua atau semua: dua jenis membuat agent tidak
 pernah benar-benar memilih prosedur, sedangkan menerima semua jenis memaksa SOP
 menutup hal yang tidak ada dokumennya, dan di situlah model mulai mengarang.
 
+Jenis keluhan diturunkan dari aspek hasil Complaint Triage. Satu aspek bisa
+menghasilkan dua kandidat: aspek transaksi menjadi dana tidak masuk atau
+transaksi gagal, aspek sistem menjadi aplikasi error atau akun terkunci. Agent
+yang memilih di antara keduanya.
+
 **7.2 Kapan agent menyerah ke manusia.** Dua syarat, salah satu terpenuhi
 berarti eskalasi:
 
 1. Urgensi kritis
 2. Tidak ada pasal SOP yang melewati ambang kemiripan
+
+Urgensi diambil dari Complaint Triage. Untuk syarat kedua, hanya pasal dari
+jenis yang dipilih yang dihitung. Pasal SOP-00 berlaku umum, jadi skornya yang
+tinggi tidak membuktikan ada prosedur yang cocok. Ambang sementara 0,84 dan
+dikalibrasi di hari ke-5.
+
+Kedua syarat ditegakkan oleh kode. Jawaban model yang melanggarnya ditolak dan
+dikembalikan untuk diperbaiki.
 
 Keyakinan model dan batas langkah sengaja **tidak** dipakai sebagai syarat
 eskalasi pada v1, karena keduanya menaikkan jumlah eskalasi tanpa menaikkan
@@ -144,6 +185,10 @@ terlarang, dan pelanggarannya dihitung sebagai metrik di eval.
 - Keluhan uji berupa ulasan Play Store, bukan tiket layanan pelanggan asli
 - Draf balasan tidak pernah dikirim ke siapa pun
 - Riwayat kasus dibangkitkan, bukan data nyata
+- LLM memakai free tier Groq, jadi latensi dan jumlah permintaan per hari
+  dibatasi penyedia
+- Pemeriksa pola hanya menangkap larangan 7.3, bukan draf yang menyimpang dari
+  makna SOP. Penyimpangan makna diukur lewat eval
 
 ## 9. Keamanan dan privasi
 

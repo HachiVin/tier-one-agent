@@ -1,5 +1,7 @@
 # Tier One — aturan project
 
+Baca `docs/progress.md` setelah `PRD.md`, untuk status terakhir dan masalah terbuka.
+
 Baca `PRD.md` sebelum mengerjakan apa pun. Dokumen itu yang menentukan apa yang
 dibangun dan apa yang sengaja tidak. Kalau sebuah permintaan bertentangan
 dengannya, bilang, jangan diam-diam mengikuti permintaannya.

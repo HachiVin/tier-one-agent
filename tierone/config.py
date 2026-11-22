@@ -10,6 +10,10 @@ from dotenv import load_dotenv
 # Dimensi 384, harus sama dengan vector(384) di sql/schema.sql.
 DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-small"
 
+# Ambang similarity pasal SOP untuk aturan eskalasi PRD 7.2. Nilai sementara;
+# angkanya dikalibrasi di eval hari ke-5. Ubah lewat SOP_SIMILARITY_THRESHOLD di .env.
+DEFAULT_SOP_SIMILARITY_THRESHOLD = 0.84
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -21,6 +25,7 @@ class Settings:
     llm_model: str
     triage_api_url: str
     embed_model: str
+    sop_similarity_threshold: float
 
 
 def load_settings() -> Settings:
@@ -33,4 +38,7 @@ def load_settings() -> Settings:
         llm_model=os.getenv("LLM_MODEL", "openai/gpt-oss-20b"),
         triage_api_url=os.getenv("TRIAGE_API_URL", "http://localhost:8000"),
         embed_model=os.getenv("EMBED_MODEL", DEFAULT_EMBED_MODEL),
+        sop_similarity_threshold=float(
+            os.getenv("SOP_SIMILARITY_THRESHOLD", str(DEFAULT_SOP_SIMILARITY_THRESHOLD))
+        ),
     )

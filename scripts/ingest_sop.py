@@ -99,7 +99,7 @@ def ingest_file(conn: psycopg.Connection, path: Path) -> int:
     if not sections:
         return 0
     ctype = complaint_type_for(path.name)
-    vectors = embed([s.content for s in sections])
+    vectors = embed([s.content for s in sections], role="passage")
     rows = [
         (path.name, s.section, s.title, s.content, ctype, is_internal(s.section), np.asarray(vec))
         for s, vec in zip(sections, vectors, strict=True)

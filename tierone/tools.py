@@ -27,7 +27,7 @@ def search_sop(query: str, k: int = 4, include_internal: bool = False) -> list[d
     Pasal internal (PRD 7.3) tidak ikut kecuali include_internal=True.
     Pencatatan ke agent_steps dilakukan oleh loop agent yang memanggil tool ini.
     """
-    vector = np.asarray(embed([query])[0])
+    vector = np.asarray(embed([query], role="query")[0])
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(build_search_sop_sql(include_internal), (vector, vector, k))
         rows = cur.fetchall()

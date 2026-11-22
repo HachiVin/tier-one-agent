@@ -15,6 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.ingest_sop import SOP_DIR, Section, is_internal, parse_sections  # noqa: E402
+from tierone.embed import prefix_for  # noqa: E402
 
 # Pasangan query dan pasal yang seharusnya teratas.
 LABELED_QUERIES: list[tuple[str, str]] = [
@@ -31,18 +32,10 @@ LABELED_QUERIES: list[tuple[str, str]] = [
 ]
 
 
-@dataclass(frozen=True)
-class ModelSpec:
-    """Nama model beserta prefix query dan passage yang dibutuhkannya."""
-
-    name: str
-    query_prefix: str = ""
-    passage_prefix: str = ""
-
-
-MODELS: list[ModelSpec] = [
-    ModelSpec("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"),
-    ModelSpec("intfloat/multilingual-e5-small", "query: ", "passage: "),
+# Prefix tiap model ditentukan prefix_for(), sama dengan yang dipakai embed().
+MODELS: list[str] = [
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "intfloat/multilingual-e5-small",
 ]
 
 
@@ -64,13 +57,13 @@ def load_corpus(include_internal: bool) -> list[Section]:
     return [s for s in sections if include_internal or not is_internal(s.section)]
 
 
-def score(spec: ModelSpec, corpus: list[Section]) -> Result:
+def score(model_name: str, corpus: list[Section]) -> Result:
     """Hitung top-1, top-3, dan rata-rata selisih skor peringkat 1 dan 5."""
     from sentence_transformers import SentenceTransformer
 
-    model = SentenceTransformer(spec.name)
-    passages = [spec.passage_prefix + s.content for s in corpus]
-    queries = [spec.query_prefix + q for q, _ in LABELED_QUERIES]
+    model = SentenceTransformer(model_name)
+    passages = [prefix_for(model_name, "passage") + s.content for s in corpus]
+    queries = [prefix_for(model_name, "query") + q for q, _ in LABELED_QUERIES]
     p_vec = model.encode(passages, normalize_embeddings=True)
     q_vec = model.encode(queries, normalize_embeddings=True)
     sims = q_vec @ p_vec.T
@@ -96,9 +89,9 @@ def main() -> None:
         corpus = load_corpus(include_internal)
         label = "dengan" if include_internal else "tanpa"
         print(f"\n=== Korpus {len(corpus)} pasal ({label} pasal internal) ===")
-        for spec in MODELS:
-            r = score(spec, corpus)
-            print(f"{spec.name}\n  top-1 {r.top1}/{n}  top-3 {r.top3}/{n}  "
+        for model_name in MODELS:
+            r = score(model_name, corpus)
+            print(f"{model_name}\n  top-1 {r.top1}/{n}  top-3 {r.top3}/{n}  "
                   f"selisih skor #1-#5 rata-rata {r.mean_gap_1_5:.3f}")
             for miss in r.misses:
                 print(f"    meleset {miss}")

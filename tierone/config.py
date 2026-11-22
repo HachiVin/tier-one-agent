@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from dotenv import load_dotenv
 
 # Dimensi 384, harus sama dengan vector(384) di sql/schema.sql.
-DEFAULT_EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-small"
 
 
 @dataclass(frozen=True)

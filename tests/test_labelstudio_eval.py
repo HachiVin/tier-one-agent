@@ -110,3 +110,11 @@ def test_question_display_value_maps_to_section_code() -> None:
     apply_export(KINDS["pertanyaan"], rows, export)
 
     assert rows[0]["pasal_benar"] == "SOP-00.3"
+
+
+def test_agent_c_project_reuses_agent_template_with_field_hint() -> None:
+    kind = KINDS["agent_c"]
+    rows = [{"id": "a", "text": "t", "transaksi_tak_dikenal": None}]
+
+    assert kind.template == KINDS["agent"].template
+    assert build_tasks(kind, rows)[0]["data"]["perlu"] == "Isi: Transaksi tak dikenal"

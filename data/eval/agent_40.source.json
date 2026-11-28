@@ -11,5 +11,15 @@
     "diisi acak dari jalur penuh/kritis sampai 40 keluhan ber-LLM; tidak terpakai karena prioritas sudah 42"
   ],
   "offline": "status keputusan tanpa LLM: search_sop per kandidat dengan teks keluhan sebagai query, pasal SOP-00 tidak dihitung",
-  "catatan": "Script pemilih dan classify dijalankan dari scratchpad; akan dipindah ke run_eval.py."
+  "catatan": "Script pemilih dan classify dijalankan dari scratchpad; akan dipindah ke run_eval.py.",
+  "opsi_c": {
+    "diputuskan": "2026-11-28",
+    "dikeluarkan": "11 baris berkolom kategori yang ditandai ragu di agent_labels_draft (sebagian besar pujian); labelnya tetap ada di commit 16ff9cc",
+    "ditambah_ulasan": "9 keluhan sample_150 di luar agent_40 dengan candidate_types dana_tidak_masuk+transaksi_gagal yang menyebut saldo; alasan opsi_c_kategori, e177cc juga opsi_c_tak_dikenal",
+    "ditambah_negasi": "20 butir negation_draft; jalur dari triage_negasi.jsonl; label di negation_draft.jsonl, jadi label_urgency dan dataset_aspect null",
+    "label_tambahan": "agent_labels_c_draft.jsonl: 9 kategori, 5 transaksi_tak_dikenal (e177cc keduanya). 4 kandidat Fraud lain (check_labels.FRAUD_LABEL_ONLY) hanya dilabeli, tidak masuk agent_40",
+    "kolom_sumber": "ulasan atau negasi",
+    "komposisi": "61 baris, 59 memakai LLM (2 luar_cakupan)",
+    "catatan": "Nama file tetap agent_40.jsonl supaya rujukan tidak berubah. Script dijalankan dari scratchpad (eval_set_c.py); akan dipindah ke run_eval.py."
+  }
 }

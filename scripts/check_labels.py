@@ -3,7 +3,8 @@
 Yang diperiksa per file: setiap baris bisa dibaca sebagai JSON, id persis sesuai
 yang diharapkan (tidak ada yang hilang, ganda, atau tambahan), tidak ada kolom
 tak dikenal, setiap kolom label terisi, dan nilainya termasuk nilai yang sah.
-Untuk agent_labels_draft.jsonl, teks juga harus sama dengan snapshot.
+Untuk agent_labels_draft.jsonl dan agent_labels_c_draft.jsonl, teks juga harus sama
+dengan snapshot.
 
 Pemakaian:
     python scripts/check_labels.py
@@ -29,6 +30,8 @@ KATEGORI_TRANSAKSI = ("dana_tidak_masuk", "transaksi_gagal")
 BOOLEAN = (True, False)
 # Kolom opsional di semua file: centang ragu dari Label Studio. Tidak mengganti label.
 OPTIONAL: dict[str, tuple] = {"ragu": BOOLEAN}
+# File label ulasan asli: teksnya harus sama dengan snapshot reviews_398.jsonl.
+TEXT_CHECKED = ("agent_labels_draft.jsonl", "agent_labels_c_draft.jsonl")
 
 
 @dataclass(frozen=True)
@@ -103,16 +106,24 @@ def check_rows(rows: list[dict], spec: Spec) -> list[str]:
 
 
 def check_texts(rows: list[dict], snapshot: dict[str, str]) -> list[str]:
-    """Teks agent_labels_draft harus sama dengan snapshot, supaya tidak tersunting tanpa sengaja."""
+    """Teks file label ulasan harus sama dengan snapshot, supaya tidak tersunting tanpa sengaja."""
     return [f"{r['id']}: teks berbeda dari reviews_398.jsonl" for r in rows
             if r.get("id") in snapshot and r.get("text") != snapshot[r["id"]]]
 
 
+# Kandidat transaksi tak dikenal yang terlewat aturan kata kunci agent_40 dan tidak
+# dijalankan agent (keputusan opsi C, 2026-11-28); hanya dilabeli untuk ukuran Tim Fraud.
+FRAUD_LABEL_ONLY = ("ush_brimo-15abd24bd844f313", "ush_brimo-86ecef9d29de1df3",
+                    "ush_brimo-9a9e5e24c1fdef19", "ush_brimo-d2a5d513a8ada1cc")
+BATCH_C_TAGS = {"opsi_c_kategori": "kategori", "opsi_c_tak_dikenal": "transaksi_tak_dikenal"}
+
+
 def agent_label_columns() -> dict[str, tuple[str, ...]]:
-    """Kolom label per id agent_labels_draft, diturunkan dari aturan pilih agent_40."""
+    """Kolom label per id agent_labels_draft: baris ulasan agent_40 di luar tambahan opsi C."""
     columns: dict[str, tuple[str, ...]] = {}
-    for line in (EVAL_DIR / "agent_40.jsonl").read_text(encoding="utf-8").splitlines():
-        r = json.loads(line)
+    for r in agent_rows():
+        if r["sumber"] != "ulasan" or set(BATCH_C_TAGS) & set(r["alasan"]):
+            continue
         cols = (("kategori",) if r["dataset_aspect"] == "kualitas_transaksi" else ()) + (
             ("transaksi_tak_dikenal",) if "kandidat_tak_dikenal" in r["alasan"] else ())
         if cols:
@@ -120,9 +131,26 @@ def agent_label_columns() -> dict[str, tuple[str, ...]]:
     return dict(sorted(columns.items()))
 
 
+def batch_c_label_columns() -> dict[str, tuple[str, ...]]:
+    """Kolom label per id agent_labels_c_draft: tambahan opsi C di agent_40 dan FRAUD_LABEL_ONLY."""
+    columns = {i: ("transaksi_tak_dikenal",) for i in FRAUD_LABEL_ONLY}
+    for r in agent_rows():
+        cols = tuple(col for tag, col in BATCH_C_TAGS.items() if tag in r["alasan"])
+        if cols:
+            columns[r["id"]] = cols
+    return dict(sorted(columns.items()))
+
+
+def agent_rows() -> list[dict]:
+    """Baris agent_40.jsonl."""
+    lines = (EVAL_DIR / "agent_40.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line]
+
+
 def specs() -> list[Spec]:
     """Aturan ketiga file label."""
     neg_cols = ("urgensi", "jenis", "menyebut_transaksi_tak_dikenal")
+    agent_allowed = {"kategori": KATEGORI_TRANSAKSI, "transaksi_tak_dikenal": BOOLEAN}
     return [
         Spec("negation_draft.jsonl", ("id", "text"),
              {f"neg-{i:02d}": neg_cols for i in range(1, 21)},
@@ -130,8 +158,9 @@ def specs() -> list[Spec]:
         Spec("sop_questions_draft.jsonl", ("id", "question"),
              {f"q-{i:02d}": ("pasal_benar",) for i in range(1, 31)},
              {"pasal_benar": searchable_sections()}),
-        Spec("agent_labels_draft.jsonl", ("id", "text"), agent_label_columns(),
-             {"kategori": KATEGORI_TRANSAKSI, "transaksi_tak_dikenal": BOOLEAN}),
+        Spec("agent_labels_draft.jsonl", ("id", "text"), agent_label_columns(), agent_allowed),
+        Spec("agent_labels_c_draft.jsonl", ("id", "text"), batch_c_label_columns(),
+             agent_allowed),
     ]
 
 
@@ -143,7 +172,7 @@ def main() -> int:
     for spec in specs():
         rows, problems = read_rows(EVAL_DIR / spec.name)
         problems += check_rows(rows, spec)
-        if spec.name == "agent_labels_draft.jsonl":
+        if spec.name in TEXT_CHECKED:
             problems += check_texts(rows, snapshot)
         total += len(problems)
         print(f"{spec.name}: {'OK' if not problems else f'{len(problems)} masalah'}")

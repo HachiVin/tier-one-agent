@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
-from scripts.check_labels import BOOLEAN, URGENCY, Spec, check_rows, searchable_sections
+from scripts.check_labels import (
+    BOOLEAN,
+    FRAUD_LABEL_ONLY,
+    URGENCY,
+    Spec,
+    agent_label_columns,
+    batch_c_label_columns,
+    check_rows,
+    searchable_sections,
+)
 
 SPEC = Spec("x.jsonl", ("id", "text"),
             {"a": ("urgensi", "flag"), "b": ("urgensi",)},
@@ -51,3 +60,14 @@ def test_ragu_is_optional_but_must_be_boolean() -> None:
     problems = check_rows(rows, SPEC)
 
     assert problems == ["b: ragu='ya' bukan nilai sah [True, False]"]
+
+
+def test_batch_c_columns_follow_agent_set_and_do_not_overlap_first_batch() -> None:
+    first, batch_c = agent_label_columns(), batch_c_label_columns()
+
+    assert not set(first) & set(batch_c)
+    assert len(batch_c) == 13
+    assert sum("kategori" in c for c in batch_c.values()) == 9
+    assert sum("transaksi_tak_dikenal" in c for c in batch_c.values()) == 5
+    assert batch_c["ush_brimo-f43cc07cdde177cc"] == ("kategori", "transaksi_tak_dikenal")
+    assert set(FRAUD_LABEL_ONLY) <= set(batch_c)

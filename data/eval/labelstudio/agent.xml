@@ -1,5 +1,6 @@
 <!-- Label Studio: Create Project -> Labeling Setup -> Custom template -> tempel isi file ini.
-     Import: data/eval/labelstudio/tasks_agent.json (buat dengan `python scripts/labelstudio_eval.py export`).
+     Dipakai dua project: import tasks_agent.json atau tasks_agent_c.json dari
+     data/eval/labelstudio/ (buat dengan `python scripts/labelstudio_eval.py export`).
      Label Studio tidak bisa mewajibkan kolom per tugas, jadi kedua kolom tidak `required`.
      Baris "Isi: ..." di tiap tugas menyebut kolom yang berlaku; merge dan check_labels.py
      menolak kolom wajib yang kosong dan mengabaikan kolom yang tidak berlaku. -->

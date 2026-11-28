@@ -1,6 +1,6 @@
 # Panduan pengisian label eval
 
-Tiga file perlu dilabeli manual. Cara yang disarankan adalah Label Studio (di
+Empat file perlu dilabeli manual. Cara yang disarankan adalah Label Studio (di
 bawah). File JSONL juga bisa diisi langsung; aturan nilainya ada di bagian
 per file.
 
@@ -38,12 +38,13 @@ Docker (`heartexlabs/label-studio:1.23.2`) dengan file tugas yang sama.
    | Tier One - Negasi | `data/eval/labelstudio/negasi.xml` | `data/eval/labelstudio/tasks_negasi.json` |
    | Tier One - Pertanyaan SOP | `data/eval/labelstudio/pertanyaan.xml` | `data/eval/labelstudio/tasks_pertanyaan.json` |
    | Tier One - Agent labels | `data/eval/labelstudio/agent.xml` | `data/eval/labelstudio/tasks_agent.json` |
+   | Tier One - Agent labels C | `data/eval/labelstudio/agent.xml` | `data/eval/labelstudio/tasks_agent_c.json` |
 
 3. Labeli semua tugas. Hotkey:
    - Negasi: urgensi `1` kritis, `2` tinggi, `3` normal; jenis `q` dana tidak
      masuk, `w` akun terkunci, `e` transaksi gagal, `r` aplikasi error, `t` di luar
      cakupan; transaksi tak dikenal `y` ya, `n` tidak.
-   - Agent labels: kategori `1` dana tidak masuk, `2` transaksi gagal; transaksi tak
+   - Agent labels dan Agent labels C: kategori `1` dana tidak masuk, `2` transaksi gagal; transaksi tak
      dikenal `y`, `n`. Baris "Isi: ..." di atas teks menyebut kolom yang berlaku untuk
      tugas itu. Label Studio tidak bisa mewajibkan kolom per tugas, jadi kewajiban
      itu diperiksa saat merge.
@@ -52,7 +53,7 @@ Docker (`heartexlabs/label-studio:1.23.2`) dengan file tugas yang sama.
 
 4. Export tiap project: Export → JSON (bukan JSON-MIN). Simpan ke:
    `data/eval/labelstudio/export_negasi.json`, `export_pertanyaan.json`,
-   `export_agent.json`. File export memuat identitas annotator dan sudah di-ignore git.
+   `export_agent.json`, `export_agent_c.json`. File export memuat identitas annotator dan sudah di-ignore git.
 
 5. Gabungkan ke file JSONL, sekaligus jalankan pemeriksa:
 
@@ -60,6 +61,7 @@ Docker (`heartexlabs/label-studio:1.23.2`) dengan file tugas yang sama.
    python scripts/labelstudio_eval.py merge negasi     data/eval/labelstudio/export_negasi.json
    python scripts/labelstudio_eval.py merge pertanyaan data/eval/labelstudio/export_pertanyaan.json
    python scripts/labelstudio_eval.py merge agent      data/eval/labelstudio/export_agent.json
+   python scripts/labelstudio_eval.py merge agent_c    data/eval/labelstudio/export_agent_c.json
    ```
 
    Merge memakai anotasi terakhir yang tidak dibatalkan. Tugas yang belum dianotasi
@@ -123,11 +125,12 @@ Contoh baris terisi:
 {"id": "q-00", "question": "Unit mana yang menangani keluhan pemerasan?", "pasal_benar": "SOP-00.3"}
 ```
 
-## agent_labels_draft.jsonl (22 butir dari agent_40)
+## agent_labels_draft.jsonl (11 butir dari agent_40)
 
-Setiap baris hanya memuat kolom yang perlu dinilai untuk butir itu. Ada 16 butir
-dengan `kategori`, 7 butir dengan `transaksi_tak_dikenal`, dan satu butir memuat
-keduanya.
+Setiap baris hanya memuat kolom yang perlu dinilai untuk butir itu. Sudah terisi.
+Awalnya 22 butir; 11 butir kategori yang ditandai ragu dikeluarkan bersama barisnya
+di agent_40 (opsi C), labelnya tetap ada di commit `16ff9cc`. Sisa 5 butir dengan
+`kategori`, 7 butir dengan `transaksi_tak_dikenal`, dan satu butir memuat keduanya.
 
 | Kolom | Nilai sah | Arti |
 | --- | --- | --- |
@@ -143,3 +146,10 @@ Contoh baris terisi:
 Kolom `kategori` wajib diisi dengan salah satu dari dua nilai di atas, walau
 ulasannya tidak jelas. Bila ragu, catat id-nya terpisah dan sampaikan; pemeriksa
 tidak menerima nilai di luar daftar.
+
+## agent_labels_c_draft.jsonl (13 butir, tambahan opsi C)
+
+Kolom dan nilai sahnya sama dengan `agent_labels_draft.jsonl`. Ada 9 butir dengan
+`kategori` (keluhan transaksi yang ditambahkan ke agent_40) dan 5 butir dengan
+`transaksi_tak_dikenal` (kandidat Tim Fraud); satu butir memuat keduanya. Empat
+kandidat Fraud tidak dijalankan agent, hanya dilabeli.

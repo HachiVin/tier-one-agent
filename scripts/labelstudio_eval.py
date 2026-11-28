@@ -9,6 +9,7 @@ Pemakaian:
     python scripts/labelstudio_eval.py merge negasi     data/eval/labelstudio/export_negasi.json
     python scripts/labelstudio_eval.py merge pertanyaan data/eval/labelstudio/export_pertanyaan.json
     python scripts/labelstudio_eval.py merge agent      data/eval/labelstudio/export_agent.json
+    python scripts/labelstudio_eval.py merge agent_c    data/eval/labelstudio/export_agent_c.json
 
 Label Studio sendiri dijalankan di environment terpisah: pip install label-studio==1.23.2
 """
@@ -44,6 +45,8 @@ class Kind:
     labels: tuple[str, ...]
     booleans: tuple[str, ...]
     template: str
+    # Tugas membawa baris "Isi: ..." karena kolom yang berlaku berbeda per baris.
+    per_row_fields: bool = False
 
 
 KINDS: dict[str, Kind] = {
@@ -53,7 +56,12 @@ KINDS: dict[str, Kind] = {
     "pertanyaan": Kind("sop_questions_draft.jsonl", "question", ("pasal_benar",), (),
                        "pertanyaan.xml"),
     "agent": Kind("agent_labels_draft.jsonl", "text",
-                  ("kategori", "transaksi_tak_dikenal"), ("transaksi_tak_dikenal",), "agent.xml"),
+                  ("kategori", "transaksi_tak_dikenal"), ("transaksi_tak_dikenal",), "agent.xml",
+                  per_row_fields=True),
+    # Tambahan opsi C: template sama dengan agent, project Label Studio terpisah.
+    "agent_c": Kind("agent_labels_c_draft.jsonl", "text",
+                    ("kategori", "transaksi_tak_dikenal"), ("transaksi_tak_dikenal",),
+                    "agent.xml", per_row_fields=True),
 }
 
 FIELD_NAMES = {"kategori": "Kategori", "transaksi_tak_dikenal": "Transaksi tak dikenal"}
@@ -79,7 +87,7 @@ def build_tasks(kind: Kind, rows: list[dict], seed: int = TASK_SEED) -> list[dic
     tasks = []
     for row in rows:
         data = {"id": row["id"], "text": row[kind.text_col]}
-        if kind is KINDS["agent"]:
+        if kind.per_row_fields:
             wanted = [FIELD_NAMES[c] for c in kind.labels if c in row]
             data["perlu"] = "Isi: " + " dan ".join(wanted)
         tasks.append({"data": data})
@@ -115,7 +123,7 @@ def render_questions_template() -> str:
 
 
 def export_all() -> None:
-    """Tulis tiga file tugas dan template pertanyaan ke data/eval/labelstudio/."""
+    """Tulis file tugas tiap jenis dan template pertanyaan ke data/eval/labelstudio/."""
     LS_DIR.mkdir(parents=True, exist_ok=True)
     for name, kind in KINDS.items():
         tasks = build_tasks(kind, read_jsonl(EVAL_DIR / kind.source))

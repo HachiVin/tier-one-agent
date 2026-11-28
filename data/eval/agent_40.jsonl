@@ -1,43 +1,61 @@
-{"id": "ush_brimo-03311f5bfa40d9a2", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-121ddf89cd97d147", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori", "needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-14b522f0c4a17bc5", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-17bfa390fb38f98f", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-1aa437cdda85f8f1", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "tinggi", "dataset_aspect": "keamanan_privasi"}
-{"id": "ush_brimo-1de6c98a97fcb653", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kemudahan_penggunaan"}
-{"id": "ush_brimo-1de864a441db7319", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-1df742312778e2df", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-21fbd34395e75bc0", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-224883655e8b3409", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-27afcb2032ce9e92", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori", "needs_review"], "label_urgency": "tinggi", "dataset_aspect": "umum"}
-{"id": "ush_brimo-2fd0be5b7886ec4c", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "normal", "dataset_aspect": "umum"}
-{"id": "ush_brimo-357b3aa8aff3db72", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-3cf949378415f9e6", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-4082856a13c292e3", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-428fa6ebea754a68", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-432005a54835ea9c", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-4c9380f3b811087c", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-52acd68a1f1d57bd", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-543eb1a059635f06", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-545cbd86d14feabb", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-54dbdfa4aca2e811", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-6172406720b441ba", "path": "luar_cakupan", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "biaya_risiko"}
-{"id": "ush_brimo-640b76c88b4b54f6", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-6658dd20238b302b", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-6bd64af6777b7a11", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "layanan_pelanggan"}
-{"id": "ush_brimo-82677659592d62d9", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-85370f13d3e096b9", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-8a128dbbecf7d09e", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "normal", "dataset_aspect": "keamanan_privasi"}
-{"id": "ush_brimo-9019e5edec5c46db", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-a48d9529688ca8c6", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-b343b477a2dafdf8", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-b8a5ba036279723d", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-b96217daa3868dbc", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-bf39e5b1748945aa", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-c2204ea27d86d56f", "path": "penuh", "offline": "pasti_handle", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-c2dfd3cfc19f444c", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-d319a169ac5bb310", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "fitur_inovasi"}
-{"id": "ush_brimo-df48db832c35fef4", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-dfd52c8cc15d459c", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "tinggi", "dataset_aspect": "keamanan_privasi"}
-{"id": "ush_brimo-f3729d2a00c59f87", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi", "needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_transaksi"}
-{"id": "ush_brimo-f468ec0a483d547f", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
-{"id": "ush_brimo-faa0833f701eeb40", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem"}
+{"id": "ush_brimo-03311f5bfa40d9a2", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-121ddf89cd97d147", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori", "needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-14b522f0c4a17bc5", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-17bfa390fb38f98f", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-1aa437cdda85f8f1", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "tinggi", "dataset_aspect": "keamanan_privasi", "sumber": "ulasan"}
+{"id": "ush_brimo-1de6c98a97fcb653", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kemudahan_penggunaan", "sumber": "ulasan"}
+{"id": "ush_brimo-1de864a441db7319", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-1df742312778e2df", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-21fbd34395e75bc0", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-224883655e8b3409", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-2549d3917f17cb08", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-25d0652491e93fcd", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-27afcb2032ce9e92", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori", "needs_review"], "label_urgency": "tinggi", "dataset_aspect": "umum", "sumber": "ulasan"}
+{"id": "ush_brimo-2fd0be5b7886ec4c", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "normal", "dataset_aspect": "umum", "sumber": "ulasan"}
+{"id": "ush_brimo-3182dc18f29e46c5", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-357b3aa8aff3db72", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-3cf949378415f9e6", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-4082856a13c292e3", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-4c0d50b260c20fda", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-4c9380f3b811087c", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-52acd68a1f1d57bd", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-543eb1a059635f06", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-54dbdfa4aca2e811", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-6172406720b441ba", "path": "luar_cakupan", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "biaya_risiko", "sumber": "ulasan"}
+{"id": "ush_brimo-640b76c88b4b54f6", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-6658dd20238b302b", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kualitas_transaksi"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-6bd64af6777b7a11", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "layanan_pelanggan", "sumber": "ulasan"}
+{"id": "ush_brimo-7721e76afa6ed549", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-85370f13d3e096b9", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-8a128dbbecf7d09e", "path": "penuh", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "normal", "dataset_aspect": "keamanan_privasi", "sumber": "ulasan"}
+{"id": "ush_brimo-95d84a02f02cc079", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "umum", "sumber": "ulasan"}
+{"id": "ush_brimo-96232da9c4c57f0e", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-9efb2a2ce6b8b14e", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-b8a5ba036279723d", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-c2204ea27d86d56f", "path": "penuh", "offline": "pasti_handle", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-d319a169ac5bb310", "path": "penuh", "offline": "pasti_escalate", "alasan": ["needs_review"], "label_urgency": "tinggi", "dataset_aspect": "fitur_inovasi", "sumber": "ulasan"}
+{"id": "ush_brimo-df48db832c35fef4", "path": "kritis", "offline": "pasti_escalate", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-dfd52c8cc15d459c", "path": "penuh", "offline": "pasti_handle", "alasan": ["kandidat_tak_dikenal"], "label_urgency": "tinggi", "dataset_aspect": "keamanan_privasi", "sumber": "ulasan"}
+{"id": "ush_brimo-f43cc07cdde177cc", "path": "kritis", "offline": "pasti_escalate", "alasan": ["opsi_c_kategori", "opsi_c_tak_dikenal"], "label_urgency": "kritis", "dataset_aspect": "keamanan_privasi", "sumber": "ulasan"}
+{"id": "ush_brimo-f468ec0a483d547f", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-faa0833f701eeb40", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_kategori"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "neg-01", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-02", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-03", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-04", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-05", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-06", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-07", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-08", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-09", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-10", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-11", "path": "penuh", "offline": "pasti_handle", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-12", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-13", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-14", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-15", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-16", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-17", "path": "luar_cakupan", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-18", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-19", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "neg-20", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}

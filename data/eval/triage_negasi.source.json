@@ -1,0 +1,7 @@
+{
+  "dibuat": "2026-11-28",
+  "dari": "data/eval/negation_draft.jsonl",
+  "triage": "multitask:indobert-mt, HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054",
+  "dipanggil_lewat": "tierone.tools.classify_complaint dari container app, jeda 1,1 detik (RATE_LIMIT_CLASSIFY 60/menit)",
+  "jalur": "candidate_types kosong -> luar_cakupan (dicek lebih dulu), urgensi kritis -> kritis, selain itu -> penuh"
+}

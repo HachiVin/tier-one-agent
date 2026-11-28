@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
+from typing import Any
 
 from tierone.config import Settings
 
@@ -13,6 +15,20 @@ NO_TOOL_CALL_MARKER = "did not call a tool"
 
 class NoToolCallError(RuntimeError):
     """Model tidak memanggil tool walau diwajibkan; loop agent mengirim NUDGE_SUBMIT."""
+
+
+def error_detail(exc: Any) -> str:
+    """Pesan error API selengkapnya untuk kolom error agent_steps.
+
+    Badan respons dari penyedia ditulis utuh, termasuk failed_generation milik
+    Groq (teks yang dihasilkan model sebelum ditolak), supaya penyebabnya bisa
+    diaudit. str(exc) bawaan SDK hanya memuat pesan singkat.
+    """
+    body = getattr(exc, "body", None)
+    if body is None:
+        return str(exc)
+    status = getattr(exc, "status_code", "?")
+    return f"Error code: {status} - {json.dumps(body, ensure_ascii=False)}"
 
 
 @dataclass(frozen=True)
@@ -58,8 +74,9 @@ class OpenAICompatibleLLM:
                 temperature=0,
             )
         except BadRequestError as exc:
-            if NO_TOOL_CALL_MARKER in str(exc):
-                raise NoToolCallError(str(exc)) from exc
+            detail = error_detail(exc)
+            if NO_TOOL_CALL_MARKER in detail:
+                raise NoToolCallError(detail) from exc
             raise
         message = response.choices[0].message
         calls = [

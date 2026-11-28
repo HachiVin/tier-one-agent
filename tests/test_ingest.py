@@ -91,3 +91,17 @@ def test_only_general_sop_has_null_complaint_type() -> None:
     assert len(general) == 6
     assert {r.doc for r in general} == {"00-umum.md"}
     assert all(r.section.startswith("SOP-00.") for r in general)
+
+
+def test_urgency_section_carries_annotation_guide_rules() -> None:
+    # SOP-00.2 dilengkapi dari panduan anotasi Complaint Triage (keputusan masalah #9),
+    # dan harus tetap satu pasal utuh setelah di-parse.
+    rows = {r.section: r for r in chunk_rows(SOP_DIR / "00-umum.md")}
+    content = rows["SOP-00.2"].content
+
+    assert "tidak bisa transfer sama sekali" in content
+    assert "pilih yang lebih tinggi" in content
+    assert "sudah kembali, terima" in content and "normal" in content
+    assert "dana belum kembali" in content
+    assert "bukan kekhawatiran" in content
+    assert "SOP-00.3" in rows

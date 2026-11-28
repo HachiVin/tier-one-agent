@@ -1,6 +1,6 @@
 # Progress Tier One
 
-Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "n8n fixes".
+Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "triage docker".
 
 ## Status per hari (rencana PRD)
 
@@ -19,17 +19,69 @@ Lihat dulu "Prasyarat eval" di bawah.
 
 ## Prasyarat eval
 
-- **Complaint Triage di Windows masih memakai `baseline:v1` (TF-IDF)**, terlihat
-  di `/health` Triage (`model_version: baseline:v1`). Selama uji coba, baseline ini
-  sudah tiga kali memberi urgensi **kritis** untuk keluhan yang saldonya tidak
-  terpotong, salah satunya keluhan "transfer ditolak padahal saldo tidak
-  terpotong". Urgensi kritis langsung memicu eskalasi (PRD 7.2), jadi angka
-  akurasi eskalasi dan persentase tertangani otomatis akan ikut mencerminkan
-  model Triage. **Model IndoBERT Triage perlu dijalankan sebelum eval**, dan
-  `model_version` dicatat bersama hasil eval.
+- **Complaint Triage sekarang berjalan dengan IndoBERT di Docker** (sejak
+  2026-11-28). Triage baseline di Windows dihentikan. `/health` menunjukkan
+  `model_version: multitask:indobert-mt`. Catat `model_version` dan revisi di
+  bawah bersama setiap hasil eval.
+- **Revisi model terkunci:** `HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054`.
+- **Kritis tetap muncul untuk keluhan tanpa dana terdampak.** Dengan IndoBERT:
+
+  | Keluhan | Urgensi | Keyakinan | Menurut SOP-00.2 |
+  | --- | --- | --- | --- |
+  | transfer ditolak padahal saldo tidak terpotong, nominal 2 juta | kritis | 0,9999 | bukan kritis: tidak ada dana terdampak |
+  | saldo < 100 ribu & tidak bisa transfer ke bank lain | kritis | 0,9821 | bukan kritis: tidak ada dana terdampak |
+  | transfer belum masuk, kemarin CS bilang 3 hari | kritis | 0,9017 | bisa dibaca kritis: "dana tertahan" |
+
+  Mengganti model tidak menghilangkan pola ini. Sudah diputuskan: kesalahan
+  model, diterima sebagai keterbatasan (lihat #9 di bagian Ditutup).
+- **Irisan eval terpisah: keluhan di luar gaya ulasan.** Rencana, datanya belum
+  dibuat. Berisi keluhan yang ditulis seperti tiket layanan, bukan ulasan Play
+  Store, termasuk keluhan a dan b di atas. Labelnya ditentukan dari SOP-00.2,
+  bukan dari Triage. Hasilnya dilaporkan terpisah dari 150 keluhan uji utama,
+  supaya over-eskalasi pada gaya bahasa yang tidak ada di data latih Triage
+  terlihat dan tidak tercampur dengan angka utama.
 - Database kosong (complaints, actions, agent_steps); `sop_chunks` 30 pasal.
 - Rate limit Groq 8.000 TPM: `run_eval.py` butuh jeda atau retry dengan backoff
   (masalah terbuka #4).
+
+## Complaint Triage di Docker
+
+Smart App Control juga memblokir torch untuk Triage di Windows, jadi Triage
+dijalankan sebagai container terpisah, di luar `docker-compose.yml` Tier One.
+Tidak ada file yang diubah di repo complaint-triage-system: image dibangun dari
+Dockerfile-nya apa adanya, dengan build arg yang sudah tersedia.
+
+```powershell
+docker build -t complaint-triage:indobert --build-arg WITH_TORCH=1 C:\Users\ACER\Documents\complaint-triage-system
+
+# Sekali saja: volume cache HF harus milik appuser (uid 10001), karena path-nya
+# tidak ada di image dan Docker membuatnya sebagai root.
+docker run --rm --user 0 --entrypoint sh -v triage_hf_cache:/cache complaint-triage:indobert -c "chown -R 10001 /cache"
+
+docker run -d --name complaint-triage -p 8000:8000 --memory 2g `
+  -e MODEL_DIR=hf://HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054 `
+  -e HF_HUB_OFFLINE=1 `
+  -v triage_hf_cache:/home/appuser/.cache/huggingface `
+  --restart unless-stopped complaint-triage:indobert
+```
+
+- Image `complaint-triage:indobert` berukuran 4,18 GB (torch `2.14.1+cpu`,
+  transformers `5.20.2`). `models/indobert-mt` lokal ikut tersalin karena
+  Dockerfile menyalin seluruh `models/`, tapi tidak dipakai; model diambil dari
+  Hub sesuai README dan `modal_app.py`.
+- Model 476 MB ada di volume `triage_hf_cache`. `HF_HUB_OFFLINE=1`, seperti di
+  `modal_app.py`, membuat container memakai salinan cache tanpa menghubungi Hub.
+- Tier One tidak berubah: `TRIAGE_API_URL` tetap `http://host.docker.internal:8000`.
+- Saat image dibangun, repo Triage punya perubahan yang belum di-commit (README,
+  `docs/results.*`, `models/baseline/*`). Perubahan itu ikut masuk image tapi
+  tidak memengaruhi model multitask.
+- Latensi classify dari container app Tier One, 10 keluhan setelah satu panggilan
+  pemanasan: rata-rata 196 ms, median 110 ms, minimum 73 ms, maksimum 815 ms.
+  README Triage menyebut sekitar 111 ms per ulasan di CPU. Jauh di bawah timeout
+  Tier One (10 detik).
+- Keluhan "akun terkunci setelah salah PIN" sekarang mendapat aspek
+  `keamanan_privasi` (baseline: `kualitas_sistem`), jadi kandidatnya hanya
+  `akun_terkunci`. Masih dalam cakupan.
 
 ## n8n
 
@@ -129,7 +181,8 @@ lengkapnya di CLAUDE.md bagian Perintah.
 | `79874ba` tool choice auto | `tool_choice="auto"`, jawaban dari teks divalidasi Pydantic dan ditandai `source: "text"`, larangan janji waktu di prompt dipertegas |
 | `486aaf9` handle endpoint | `POST /handle` dengan `X-API-Key`, `failure` di `AgentResult`, `TriageUnavailableError`, `RateLimitedError` |
 | `6b3aa32` n8n workflow | Ekspor workflow n8n, zona waktu n8n Asia/Jakarta, README bagian Alur n8n |
-| n8n fixes | Ekspor ulang workflow (form tanpa "segera", escape HTML Telegram, node "Telegram Layanan Error"), pin `n8nio/n8n:2.48.7` |
+| `f3f10ce` n8n fixes | Ekspor ulang workflow (form tanpa "segera", escape HTML Telegram, node "Telegram Layanan Error"), pin `n8nio/n8n:2.48.7` |
+| triage docker | Catatan Triage IndoBERT di Docker (revisi terkunci), SOP-00.2 dilengkapi dari panduan anotasi, ingest ulang, keputusan masalah #9 |
 
 ## Format guard_flags
 
@@ -186,6 +239,32 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
   `<`, `>` pada teks bebas di keempat node Telegram; uji ulang berhasil.
 - ~~8. Deskripsi form memakai "segera"~~. Sekarang "Sampaikan keluhan Anda. Tim
   kami akan menindaklanjutinya."
+- ~~9. Urgensi kritis dari Triage untuk keluhan tanpa dana terdampak~~. Diputuskan
+  2026-11-28.
+  - **Temuan.** Definisi kritis di panduan anotasi Triage dan di SOP-00.2
+    identik. Di test set manual (398 ulasan, 400 dikurangi 2 ragu), saringan kata
+    kunci menemukan 19 ulasan transaksi gagal tanpa dana terdampak. Ketiga yang
+    berlabel kritis ternyata menyebut dana terdampak atau penipuan. Setelah
+    koreksi: 16 ulasan, semuanya tinggi. Di data latih (413 dari 36.470 ulasan
+    berlabel urgensi): 18 hasil saringan, kelima yang kritis menyebut dana
+    terdampak, jadi 13, semuanya tinggi. Tidak ada ulasan berlabel yang memuat
+    negasi "tidak terpotong"; yang ada hanya "saldo tetap terpotong" (kritis).
+    Saringan berbasis kata kunci, jadi recall-nya tidak diukur.
+  - **Acuan urgensi tetap label manual dan SOP-00.2**, karena keduanya sepakat.
+    Kesalahannya ada di model: negasi "tidak terpotong" tidak pernah muncul di
+    data berlabel.
+  - **SOP-00.2 dilengkapi** dengan bagian panduan anotasi yang belum ada: aturan
+    "kalau ragu, pilih yang lebih tinggi", tiga kasus sulit (masalah sudah
+    selesai → normal, masalah lama masih terjadi → kritis, takut tanpa kejadian
+    → normal), dan contoh "tidak bisa transfer sama sekali" untuk tinggi. Ingest
+    diulang: tetap 30 pasal.
+  - **Model Triage tidak dilatih ulang** di project ini. Dicatat sebagai
+    keterbatasan yang diketahui: over-eskalasi, arah aman, karena keluhan yang
+    salah diberi kritis tetap ditangani petugas.
+  - **Tidak ada aturan kata kunci** di Tier One yang menimpa urgensi dari Triage.
+    Urgensi tetap fakta masukan (PRD 6).
+  - Eval hari ke-5 memakai irisan terpisah untuk keluhan di luar gaya ulasan
+    (lihat Prasyarat eval).
 
 ## Keputusan 2026-11-28
 

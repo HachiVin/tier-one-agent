@@ -18,8 +18,21 @@ balasan, dan penerusan ke unit yang tepat.
 | Tingkat | Ciri | Penanganan |
 | --- | --- | --- |
 | Kritis | Uang atau akun nasabah terdampak: saldo terpotong / berkurang, dana hilang atau tertahan, terdebet dua kali, transaksi yang tidak dia lakukan, akun dikuasai orang lain, uang terkirim ke penipu | Langsung diteruskan ke petugas, tanpa draf balasan otomatis |
-| Tinggi | Layanan tidak bisa dipakai dan mengganggu kebutuhan mendesak nasabah | Draf balasan disiapkan, petugas memeriksa sebelum dikirim |
+| Tinggi | Layanan tidak bisa dipakai dan mengganggu kebutuhan mendesak nasabah, sementara uang belum terdampak, misalnya tidak bisa transfer sama sekali | Draf balasan disiapkan, petugas memeriksa sebelum dikirim |
 | Normal | Gangguan yang tidak menghalangi penggunaan layanan inti | Draf balasan disiapkan |
+
+Urgensi dinilai dari apa yang dialami nasabah menurut keluhannya. Kalau ragu di
+antara dua tingkat, pilih yang lebih tinggi: lebih murah memeriksa satu keluhan
+tambahan daripada melewatkan nasabah yang uangnya hilang.
+
+Kasus sulit:
+
+- Masalah sudah selesai ("kemarin saldo terpotong tapi sudah kembali, terima
+  kasih"): normal.
+- Masalah lama tapi masih terjadi ("dari bulan lalu dana belum kembali"):
+  kritis.
+- Takut atau khawatir tanpa kejadian ("takut saldo hilang karena banyak yang
+  dibobol"): normal. Yang dinilai kejadian yang dialami, bukan kekhawatiran.
 
 ## SOP-00.3 Unit tujuan penerusan
 

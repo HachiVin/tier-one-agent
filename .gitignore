@@ -2,3 +2,8 @@
 .venv/
 __pycache__/
 *.xlsx
+# Label Studio: file tugas dibangkitkan ulang dengan labelstudio_eval.py export;
+# export memuat identitas annotator (completed_by), jadi tidak di-commit.
+data/eval/labelstudio/tasks_*.json
+data/eval/labelstudio/export_*.json
+.venv-ls/

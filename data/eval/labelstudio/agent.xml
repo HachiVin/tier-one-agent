@@ -1,0 +1,28 @@
+<!-- Label Studio: Create Project -> Labeling Setup -> Custom template -> tempel isi file ini.
+     Import: data/eval/labelstudio/tasks_agent.json (buat dengan `python scripts/labelstudio_eval.py export`).
+     Label Studio tidak bisa mewajibkan kolom per tugas, jadi kedua kolom tidak `required`.
+     Baris "Isi: ..." di tiap tugas menyebut kolom yang berlaku; merge dan check_labels.py
+     menolak kolom wajib yang kosong dan mengabaikan kolom yang tidak berlaku. -->
+<View>
+  <Header value="$perlu"/>
+  <Text name="text" value="$text"/>
+
+  <Header size="5" value="Kategori (hanya bila diminta)"/>
+  <View style="font-size:13px;margin:0 0 4px">
+    <Header size="6" value="Pembedanya saldo: berkurang → dana tidak masuk (SOP-01.1) · tidak berkurang → transaksi gagal (SOP-03.1)"/>
+  </View>
+  <Choices name="kategori" toName="text" choice="single" showInline="true">
+    <Choice value="Dana tidak masuk" alias="dana_tidak_masuk" hotkey="1" hint="Saldo berkurang, dana tidak diterima tujuan"/>
+    <Choice value="Transaksi gagal" alias="transaksi_gagal" hotkey="2" hint="Ditolak atau tidak selesai tanpa pemotongan saldo"/>
+  </Choices>
+
+  <Header size="5" value="Transaksi tak dikenal (hanya bila diminta): ulasan menyebut transaksi yang tidak dikenali atau tidak dilakukan nasabah?"/>
+  <Choices name="transaksi_tak_dikenal" toName="text" choice="single" showInline="true">
+    <Choice value="ya" hotkey="y"/>
+    <Choice value="tidak" hotkey="n"/>
+  </Choices>
+
+  <Choices name="ragu" toName="text" choice="multiple" showInline="true">
+    <Choice value="ragu" hotkey="0" hint="Tidak yakin; label tetap disimpan, ragu dicatat"/>
+  </Choices>
+</View>

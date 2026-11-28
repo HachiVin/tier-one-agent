@@ -1,0 +1,39 @@
+<!-- Label Studio: Create Project -> Labeling Setup -> Custom template -> tempel isi file ini.
+     Import: data/eval/labelstudio/tasks_negasi.json (buat dengan `python scripts/labelstudio_eval.py export`).
+     Tugas buta: tidak ada pilihan yang terpilih lebih dulu. -->
+<View>
+  <Header value="Urgensi menurut SOP-00.2, berurutan:"/>
+  <View style="font-size:13px;margin:0 0 8px">
+    <Header size="6" value="1. Uang atau akun nasabah terdampak? (saldo terpotong / berkurang, dana hilang atau tertahan, terdebet dua kali, transaksi yang tidak dia lakukan, akun dikuasai orang lain, uang terkirim ke penipu) → kritis"/>
+    <Header size="6" value="2. Kalau tidak: layanan tidak bisa dipakai dan mengganggu kebutuhan mendesak, uang belum terdampak (misalnya tidak bisa transfer sama sekali) → tinggi"/>
+    <Header size="6" value="Selain itu → normal. Ragu di antara dua tingkat → pilih yang lebih tinggi."/>
+    <Header size="6" value="Kasus sulit: masalah sudah selesai → normal · masalah lama masih terjadi → kritis · takut tanpa kejadian → normal"/>
+  </View>
+  <Text name="text" value="$text"/>
+
+  <Header size="5" value="Urgensi"/>
+  <Choices name="urgensi" toName="text" choice="single" showInline="true" required="true">
+    <Choice value="kritis" hotkey="1" hint="Uang atau akun nasabah terdampak"/>
+    <Choice value="tinggi" hotkey="2" hint="Tidak bisa memakai layanan utama, uang belum terdampak"/>
+    <Choice value="normal" hotkey="3" hint="Gangguan yang tidak menghalangi layanan inti"/>
+  </Choices>
+
+  <Header size="5" value="Jenis keluhan (PRD 7.1)"/>
+  <Choices name="jenis" toName="text" choice="single" showInline="true" required="true">
+    <Choice value="Dana tidak masuk" alias="dana_tidak_masuk" hotkey="q" hint="Saldo berkurang, dana tidak diterima tujuan (SOP-01.1)"/>
+    <Choice value="Akun terkunci" alias="akun_terkunci" hotkey="w" hint="Tidak bisa masuk karena akun diblokir (SOP-02.1)"/>
+    <Choice value="Transaksi gagal" alias="transaksi_gagal" hotkey="e" hint="Ditolak atau tidak selesai tanpa pemotongan saldo (SOP-03.1)"/>
+    <Choice value="Aplikasi error" alias="aplikasi_error" hotkey="r" hint="Aplikasi tidak berfungsi, tanpa menyangkut dana atau akun (SOP-04.1)"/>
+    <Choice value="Di luar cakupan" alias="luar_cakupan" hotkey="t" hint="Bukan salah satu dari empat jenis (SOP-00.1)"/>
+  </Choices>
+
+  <Header size="5" value="Menyebut transaksi yang tidak dikenali atau tidak dilakukan nasabah?"/>
+  <Choices name="menyebut_transaksi_tak_dikenal" toName="text" choice="single" showInline="true" required="true">
+    <Choice value="ya" hotkey="y"/>
+    <Choice value="tidak" hotkey="n"/>
+  </Choices>
+
+  <Choices name="ragu" toName="text" choice="multiple" showInline="true">
+    <Choice value="ragu" hotkey="0" hint="Tidak yakin; label tetap disimpan, ragu dicatat"/>
+  </Choices>
+</View>

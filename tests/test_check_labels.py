@@ -43,3 +43,11 @@ def test_searchable_sections_exclude_internal_articles() -> None:
     assert len(sections) == 26
     assert "SOP-00.2" in sections and "SOP-04.6" in sections
     assert not any(s.endswith(".4") and not s.startswith("SOP-00.") for s in sections)
+
+
+def test_ragu_is_optional_but_must_be_boolean() -> None:
+    rows = [{"id": "a", "text": "t", "urgensi": "kritis", "flag": True, "ragu": True},
+            {"id": "b", "text": "t", "urgensi": "normal", "ragu": "ya"}]
+    problems = check_rows(rows, SPEC)
+
+    assert problems == ["b: ragu='ya' bukan nilai sah [True, False]"]

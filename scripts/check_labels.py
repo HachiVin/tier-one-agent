@@ -27,6 +27,8 @@ URGENCY = ("kritis", "tinggi", "normal")
 JENIS = ("dana_tidak_masuk", "akun_terkunci", "transaksi_gagal", "aplikasi_error", "luar_cakupan")
 KATEGORI_TRANSAKSI = ("dana_tidak_masuk", "transaksi_gagal")
 BOOLEAN = (True, False)
+# Kolom opsional di semua file: centang ragu dari Label Studio. Tidak mengganti label.
+OPTIONAL: dict[str, tuple] = {"ragu": BOOLEAN}
 
 
 @dataclass(frozen=True)
@@ -77,8 +79,11 @@ def check_row(row: dict, spec: Spec) -> list[str]:
     rid = row.get("id")
     wanted = spec.labels_by_id.get(rid, ())
     problems = [f"{rid}: kolom {c} hilang" for c in spec.fixed if c not in row]
-    unknown = set(row) - set(spec.fixed) - set(wanted)
+    unknown = set(row) - set(spec.fixed) - set(wanted) - set(OPTIONAL)
     problems += [f"{rid}: kolom tak dikenal {c!r}" for c in sorted(unknown)]
+    for col, allowed in OPTIONAL.items():
+        if col in row and not is_allowed(row[col], allowed):
+            problems.append(f"{rid}: {col}={row[col]!r} bukan nilai sah {list(allowed)}")
     for col in wanted:
         value = row.get(col)
         if value is None:

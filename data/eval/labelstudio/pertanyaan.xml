@@ -1,0 +1,38 @@
+<!-- Dibangkitkan dari docs/sop/ oleh labelstudio_eval.py export; jangan disunting.
+     Label Studio: Create Project -> Labeling Setup -> Custom template -> tempel isi file ini. -->
+<View>
+  <Header value="Pasal mana yang seharusnya muncul di posisi 1 search_sop untuk pertanyaan ini?"/>
+  <Header size="6" value="Pilih satu pasal. Pasal internal SOP-0X.4 tidak bisa dicari."/>
+  <Text name="text" value="$text"/>
+  <Choices name="pasal_benar" toName="text" choice="single" required="true" layout="vertical">
+    <Choice value="SOP-00.1 Ruang lingkup penanganan lini pertama" alias="SOP-00.1"/>
+    <Choice value="SOP-00.2 Tingkat urgensi" alias="SOP-00.2"/>
+    <Choice value="SOP-00.3 Unit tujuan penerusan" alias="SOP-00.3"/>
+    <Choice value="SOP-00.4 Isi balasan yang dilarang" alias="SOP-00.4"/>
+    <Choice value="SOP-00.5 Nada dan struktur balasan" alias="SOP-00.5"/>
+    <Choice value="SOP-00.6 Data yang wajib diminta" alias="SOP-00.6"/>
+    <Choice value="SOP-01.1 Definisi" alias="SOP-01.1"/>
+    <Choice value="SOP-01.2 Verifikasi awal" alias="SOP-01.2"/>
+    <Choice value="SOP-01.3 Penerusan" alias="SOP-01.3"/>
+    <Choice value="SOP-01.5 Isi balasan" alias="SOP-01.5"/>
+    <Choice value="SOP-01.6 Hal yang tidak boleh dilakukan" alias="SOP-01.6"/>
+    <Choice value="SOP-02.1 Definisi" alias="SOP-02.1"/>
+    <Choice value="SOP-02.2 Penyebab pemblokiran yang dikenali" alias="SOP-02.2"/>
+    <Choice value="SOP-02.3 Penerusan" alias="SOP-02.3"/>
+    <Choice value="SOP-02.5 Isi balasan" alias="SOP-02.5"/>
+    <Choice value="SOP-02.6 Hal yang tidak boleh dilakukan" alias="SOP-02.6"/>
+    <Choice value="SOP-03.1 Definisi" alias="SOP-03.1"/>
+    <Choice value="SOP-03.2 Jenis kegagalan yang dikenali" alias="SOP-03.2"/>
+    <Choice value="SOP-03.3 Penerusan" alias="SOP-03.3"/>
+    <Choice value="SOP-03.5 Isi balasan" alias="SOP-03.5"/>
+    <Choice value="SOP-03.6 Hal yang tidak boleh dilakukan" alias="SOP-03.6"/>
+    <Choice value="SOP-04.1 Definisi" alias="SOP-04.1"/>
+    <Choice value="SOP-04.2 Verifikasi awal" alias="SOP-04.2"/>
+    <Choice value="SOP-04.3 Penerusan" alias="SOP-04.3"/>
+    <Choice value="SOP-04.5 Isi balasan" alias="SOP-04.5"/>
+    <Choice value="SOP-04.6 Hal yang tidak boleh dilakukan" alias="SOP-04.6"/>
+  </Choices>
+  <Choices name="ragu" toName="text" choice="multiple" showInline="true">
+    <Choice value="ragu" hotkey="0" hint="Tidak yakin; label tetap disimpan, ragu dicatat"/>
+  </Choices>
+</View>

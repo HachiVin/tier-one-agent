@@ -1,8 +1,77 @@
 # Panduan pengisian label eval
 
-Tiga file perlu dilabeli manual. Setiap file berisi satu baris JSON per butir.
+Tiga file perlu dilabeli manual. Cara yang disarankan adalah Label Studio (di
+bawah). File JSONL juga bisa diisi langsung; aturan nilainya ada di bagian
+per file.
+
+## Melabeli dengan Label Studio
+
+Label Studio dijalankan di environment terpisah, seperti saat melabeli 400 ulasan
+Complaint Triage. Folder `.venv-ls/` sudah di-ignore git.
+
+```powershell
+python -m venv .venv-ls
+.venv-ls\Scripts\Activate.ps1
+pip install label-studio==1.23.2
+label-studio start            # buka http://localhost:8080
+```
+
+Port 8080 tidak bentrok dengan Tier One (8100), Triage (8000), maupun n8n (5678).
+Kalau Smart App Control memblokir salah satu DLL-nya, jalankan Label Studio lewat
+Docker (`heartexlabs/label-studio:1.23.2`) dengan file tugas yang sama.
+
+1. Buat file tugas, dari environment Tier One (`.venv`, bukan `.venv-ls`):
+
+   ```powershell
+   python scripts/labelstudio_eval.py export
+   ```
+
+   Hasilnya `data/eval/labelstudio/tasks_*.json`. Tugas bersifat buta: hanya id dan
+   teks, tanpa prediksi, tanpa pilihan terpilih lebih dulu, tanpa label Triage,
+   dan tanpa isi `*.notes.md`. Urutannya diacak dengan seed tetap.
+
+2. Buat tiga project. Untuk tiap project: Create Project → Labeling Setup → Custom
+   template → tempel isi file XML → Save. Lalu Import → pilih file tugasnya.
+
+   | Nama project | Template yang ditempel | File yang diimport |
+   | --- | --- | --- |
+   | Tier One - Negasi | `data/eval/labelstudio/negasi.xml` | `data/eval/labelstudio/tasks_negasi.json` |
+   | Tier One - Pertanyaan SOP | `data/eval/labelstudio/pertanyaan.xml` | `data/eval/labelstudio/tasks_pertanyaan.json` |
+   | Tier One - Agent labels | `data/eval/labelstudio/agent.xml` | `data/eval/labelstudio/tasks_agent.json` |
+
+3. Labeli semua tugas. Hotkey:
+   - Negasi: urgensi `1` kritis, `2` tinggi, `3` normal; jenis `q` dana tidak
+     masuk, `w` akun terkunci, `e` transaksi gagal, `r` aplikasi error, `t` di luar
+     cakupan; transaksi tak dikenal `y` ya, `n` tidak.
+   - Agent labels: kategori `1` dana tidak masuk, `2` transaksi gagal; transaksi tak
+     dikenal `y`, `n`. Baris "Isi: ..." di atas teks menyebut kolom yang berlaku untuk
+     tugas itu. Label Studio tidak bisa mewajibkan kolom per tugas, jadi kewajiban
+     itu diperiksa saat merge.
+   - Semua project: `0` centang ragu. Ragu dicatat di kolom `ragu`, tapi tetap pilih
+     label tebakan terbaik; ragu tidak mengganti label.
+
+4. Export tiap project: Export → JSON (bukan JSON-MIN). Simpan ke:
+   `data/eval/labelstudio/export_negasi.json`, `export_pertanyaan.json`,
+   `export_agent.json`. File export memuat identitas annotator dan sudah di-ignore git.
+
+5. Gabungkan ke file JSONL, sekaligus jalankan pemeriksa:
+
+   ```powershell
+   python scripts/labelstudio_eval.py merge negasi     data/eval/labelstudio/export_negasi.json
+   python scripts/labelstudio_eval.py merge pertanyaan data/eval/labelstudio/export_pertanyaan.json
+   python scripts/labelstudio_eval.py merge agent      data/eval/labelstudio/export_agent.json
+   ```
+
+   Merge memakai anotasi terakhir yang tidak dibatalkan. Tugas yang belum dianotasi
+   tidak mengubah apa pun, jadi merge aman diulang setelah melabeli sebagian.
+   Kolom yang diisi tapi tidak berlaku untuk baris itu diabaikan dengan peringatan.
+   Pemeriksa di akhir melaporkan kolom yang masih kosong atau tidak sah.
+
+## Mengisi JSONL langsung
+
 Yang diisi hanya kolom yang sekarang bernilai `null`. Kolom `id`, `text`, dan
-`question` jangan diubah, dan satu butir tetap satu baris.
+`question` jangan diubah, dan satu butir tetap satu baris. Kolom `ragu`
+(`true`/`false`) boleh ditambahkan, tidak wajib.
 
 Penulisan nilai:
 

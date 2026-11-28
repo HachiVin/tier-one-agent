@@ -77,3 +77,8 @@ def test_rate_limit_becomes_rate_limited_error_with_retry_after() -> None:
 
     assert info.value.retry_after == "12"
     assert "rate_limit_exceeded" in str(info.value)
+
+
+def test_max_retries_is_passed_to_sdk_client() -> None:
+    assert OpenAICompatibleLLM(load_settings()).client.max_retries == 2
+    assert OpenAICompatibleLLM(load_settings(), max_retries=0).client.max_retries == 0

@@ -71,10 +71,13 @@ class LLMReply:
 class OpenAICompatibleLLM:
     """Panggil chat completions dengan daftar tool; model boleh membalas teks."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, max_retries: int = 2) -> None:
+        """max_retries diteruskan ke SDK OpenAI (bawaannya 2). Eval memakai 0, supaya
+        latensi tidak memuat tunggu ulang tersembunyi dan backoff dipegang harness."""
         from openai import OpenAI
 
-        self.client = OpenAI(api_key=settings.llm_api_key, base_url=settings.llm_base_url)
+        self.client = OpenAI(api_key=settings.llm_api_key, base_url=settings.llm_base_url,
+                             max_retries=max_retries)
         self.model = settings.llm_model
 
     def __call__(self, messages: list[dict], tools: list[dict]) -> LLMReply:

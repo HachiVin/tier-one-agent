@@ -55,7 +55,10 @@ docker compose logs -f app              # log uvicorn
 # Semua yang memuat model embedding dijalankan di dalam container
 docker compose exec app python scripts/ingest_sop.py   # isi tabel sop_chunks
 docker compose exec app python scripts/run_cases.py "keluhan satu" "keluhan dua"
-docker compose exec app python scripts/run_eval.py     # hasilkan angka di PRD bagian 4
+docker compose exec app python scripts/build_history.py # 200 riwayat untuk find_similar_cases
+docker compose exec app python scripts/run_eval.py offline           # tanpa LLM
+docker compose exec app python scripts/run_eval.py agent --confirm   # memanggil Groq
+docker compose exec app python scripts/run_eval.py report            # docs/eval/report.md
 ```
 
 Kode di-mount ke `/app`, jadi perubahan langsung terbaca tanpa build ulang.

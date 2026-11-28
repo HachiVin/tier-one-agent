@@ -1,6 +1,6 @@
 # Progress Tier One
 
-Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "handle endpoint".
+Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "n8n workflow".
 
 ## Status per hari (rencana PRD)
 
@@ -9,12 +9,27 @@ Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "handle endpoi
 | 1 | Tools, PRD, kerangka repo, dokumen SOP, skema database | Selesai |
 | 2 | Ingest SOP ke pgvector, `search_sop` jalan dan teruji | Selesai. 30 pasal, 4 bertanda `internal_only`, model `intfloat/multilingual-e5-small` |
 | 3 | Loop agent, tiga tool, keluaran terstruktur | Selesai. Diuji manual, belum dengan set uji |
-| 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Sebagian. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 selesai dan mengisi `actions.guard_flags`. `POST /handle` selesai dan teruji sungguhan dari container maupun dari Windows. n8n dan Telegram belum |
+| 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Selesai. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 mengisi `actions.guard_flags`. `POST /handle` teruji dari container dan Windows. Workflow n8n "Tier One - Keluhan Masuk" (form → `/handle` → Switch → Telegram) teruji untuk jalur Draf, Eskalasi, dan Layanan tidak tersedia. **Jalur Gagal belum diuji dengan kegagalan sungguhan** (lihat masalah terbuka #6) |
 | 5 | Eval harness, jalankan, catat angkanya | Belum. `scripts/run_eval.py` dan `data/eval/` masih kosong. Ambang 0,84 belum dikalibrasi |
 | 6 | README, rekaman demo, rapikan | Belum. README berisi keputusan desain (embedding, tool_choice) |
 | 7 | Cadangan | — |
 
-Langkah berikutnya: workflow n8n (webhook memanggil `/handle`) dan pengiriman ke Telegram.
+Langkah berikutnya: hari ke-5, eval harness (`scripts/run_eval.py`, `data/eval/`).
+
+## n8n
+
+Workflow "Tier One - Keluhan Masuk" diekspor lewat n8n CLI ke
+`n8n/workflows/tier-one-keluhan.json`. Urutan node, empat jalur, dan cara impor
+ada di README bagian Alur n8n. Di file repo, Chat ID Telegram diganti
+`ISI_CHAT_ID_TELEGRAM`, dan field `shared` (berisi nama dan email pemilik
+project n8n) dihapus. Workflow di n8n sendiri tidak diubah. Ekspor tidak memuat
+token; credential hanya dirujuk lewat nama dan id.
+
+Data n8n (SQLite, file `config` berisi kunci enkripsi credential) ada di volume
+`tier-one-agent_n8n_data`. Service n8n sekarang memakai `GENERIC_TIMEZONE` dan
+`TZ` `Asia/Jakarta`. Container sudah dibuat ulang, dan setelahnya workflow serta
+kedua credential (Telegram account, Header Auth account) masih ada dan masih bisa
+didekripsi. Image `n8nio/n8n` tidak memakai tag versi; saat ini 2.48.7.
 
 ## POST /handle
 
@@ -89,7 +104,8 @@ lengkapnya di CLAUDE.md bagian Perintah.
 | `fac19a1` docker app | Dockerfile, service `app`, `scripts/run_cases.py`, CLAUDE.md bagian Perintah |
 | `ee55ee3` log failed generation | Kolom `error` memuat badan error penyedia utuh, termasuk `failed_generation` Groq |
 | `79874ba` tool choice auto | `tool_choice="auto"`, jawaban dari teks divalidasi Pydantic dan ditandai `source: "text"`, larangan janji waktu di prompt dipertegas |
-| handle endpoint | `POST /handle` dengan `X-API-Key`, `failure` di `AgentResult`, `TriageUnavailableError`, `RateLimitedError` |
+| `486aaf9` handle endpoint | `POST /handle` dengan `X-API-Key`, `failure` di `AgentResult`, `TriageUnavailableError`, `RateLimitedError` |
+| n8n workflow | Ekspor workflow n8n, zona waktu n8n Asia/Jakarta, README bagian Alur n8n |
 
 ## Format guard_flags
 
@@ -134,6 +150,17 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
 5. **`find_similar_cases` belum pernah terpanggil** di run sungguhan. Instruksi
    memintanya saat `needs_review` bernilai true, tapi semua keluhan uji yang
    `needs_review: true` jatuh ke jalur kritis atau di luar cakupan.
+6. **Jalur Gagal di n8n belum diuji dengan kegagalan sungguhan.** Jalur ini hanya
+   terpicu oleh HTTP 200 dengan `status: "failed"`, yaitu batas langkah tercapai.
+   Sejak `tool_choice="auto"` belum ada run yang mencapai batas langkah. Kegagalan
+   layanan (401, 429, 502, 503, 500) masuk jalur Layanan tidak tersedia, bukan Gagal.
+7. **Node Telegram memakai `parse_mode: HTML` dengan teks keluhan apa adanya.**
+   Temuan saat ekspor, belum diuji: keluhan atau draf yang memuat `<`, `>`, atau
+   `&` kemungkinan ditolak Telegram ("can't parse entities"), sehingga pesannya
+   tidak terkirim. Opsi: hapus `parse_mode` atau escape teksnya di n8n.
+8. **Deskripsi form n8n berbunyi "Tim kami akan segera menindaklanjuti."** Ini
+   tampil ke nasabah. Larangan PRD 7.3 berlaku untuk draf, bukan form, tapi
+   isinya janji waktu yang sama dengan yang ditolak guard. Belum diubah.
 
 ## Keputusan 2026-11-28
 
@@ -146,7 +173,9 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
   tercapai pada run kedua, sehingga eval 150 keluhan tidak realistis. Model tetap
   `openai/gpt-oss-20b`.
 - **Database dikosongkan** (complaints, actions, agent_steps) sebelum eval. Isi
-  `sop_chunks` tetap 30 pasal.
+  `sop_chunks` tetap 30 pasal. Run uji n8n 48–50 sudah dihapus. Tersisa complaint
+  47 (uji Triage mati, satu langkah `classify_complaint`, tanpa actions) yang
+  menunggu keputusan; hapus sebelum eval.
 
 ## Runner uji manual
 

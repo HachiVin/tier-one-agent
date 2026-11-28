@@ -1,0 +1,340 @@
+[
+  {
+    "updatedAt": "2026-11-28T09:06:36.636Z",
+    "createdAt": "2026-11-28T08:25:01.628Z",
+    "id": "eS7xHaIQZqMI1q5A",
+    "name": "Tier One - Keluhan Masuk",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "formTitle": "Keluhan Nasabah Bank Arunika",
+          "formDescription": "Sampaikan keluhan Anda. Tim kami akan segera menindaklanjuti.",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Keluhan",
+                "fieldType": "textarea",
+                "requiredField": true
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.6,
+        "position": [
+          0,
+          0
+        ],
+        "id": "ee511be0-dafe-415b-a0ce-e04db4f25a75",
+        "name": "On form submission",
+        "webhookId": "25dba3c7-ae5a-4683-95d2-3246fc942d5f"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://app:8100/handle",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "text",
+                "value": "={{ $json.Keluhan }}"
+              }
+            ]
+          },
+          "options": {
+            "timeout": 300000
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          224,
+          0
+        ],
+        "id": "a17283f7-1183-49b1-89ad-26cc242b191b",
+        "name": "HTTP Request",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "UfmaMFE7pVc2M8Cg",
+            "name": "Header Auth account"
+          }
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.status }}",
+                      "rightValue": "=failed",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "ca5c09d5-fca7-4e59-918c-9e5ddfee16a0"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Gagal"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "id": "e70d03d8-e071-4e77-9d0e-1cea03f7c425",
+                      "leftValue": "={{ $json.output.decision }}",
+                      "rightValue": "escalate",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Eskalasi"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 4
+                  },
+                  "conditions": [
+                    {
+                      "id": "ece3c255-fe0c-41e3-b93b-3239dff6ced8",
+                      "leftValue": "={{ $json.output.decision }}",
+                      "rightValue": "handle",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Draf"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.5,
+        "position": [
+          448,
+          0
+        ],
+        "id": "0214cbb7-1d07-4c3f-9d73-b8b5de67f5d5",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "chatId": "ISI_CHAT_ID_TELEGRAM",
+          "text": "=📝 DRAF SIAP DITINJAU #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nDiteruskan ke: {{ $json.output.route_to }}\n\nDraf balasan:\n{{ $json.output.draft_reply }}\n\nRujukan SOP: {{ $json.output.sop_refs.join(', ') }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "parse_mode": "HTML"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          672,
+          112
+        ],
+        "id": "be7b027b-2f95-4185-9f76-f0ef5423d79a",
+        "name": "Telegram Draf",
+        "webhookId": "06d2b05e-ef70-4dff-bc30-ae1e0991c9f3",
+        "credentials": {
+          "telegramApi": {
+            "id": "mMNwc554ujD2fTen",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "ISI_CHAT_ID_TELEGRAM",
+          "text": "=🔴 ESKALASI #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nTangani oleh: {{ $json.output.route_to }}\n\nAlasan:\n{{ $json.output.reason }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "parse_mode": "HTML"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          672,
+          -32
+        ],
+        "id": "01332c91-8ec7-45a3-9625-6b60729ded83",
+        "name": "Telegram Eskalasi",
+        "webhookId": "06d2b05e-ef70-4dff-bc30-ae1e0991c9f3",
+        "credentials": {
+          "telegramApi": {
+            "id": "mMNwc554ujD2fTen",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "ISI_CHAT_ID_TELEGRAM",
+          "text": "=⚠️ AGENT GAGAL #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKeluhan ini perlu ditangani manual.\nError: {{ $json.error }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "parse_mode": "HTML"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          672,
+          -192
+        ],
+        "id": "8271c957-88e5-4370-915a-395ca6476616",
+        "name": "Telegram Gagal",
+        "webhookId": "06d2b05e-ef70-4dff-bc30-ae1e0991c9f3",
+        "credentials": {
+          "telegramApi": {
+            "id": "mMNwc554ujD2fTen",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "ISI_CHAT_ID_TELEGRAM",
+          "text": "=⚠️ LAYANAN AGENT TIDAK TERSEDIA  Keluhan: {{ $('On form submission').item.json.Keluhan }}  Keluhan ini belum diproses agent dan perlu ditangani manual. Detail: {{ $json.error.message }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "parse_mode": "HTML"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          496,
+          176
+        ],
+        "id": "7e9234a3-d80c-4577-9aef-2d075e3a30c2",
+        "name": "Send a text message",
+        "webhookId": "73396682-f362-49dd-b5a3-492df917227c",
+        "credentials": {
+          "telegramApi": {
+            "id": "mMNwc554ujD2fTen",
+            "name": "Telegram account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "On form submission": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send a text message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Telegram Gagal",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Telegram Eskalasi",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Telegram Draf",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "45b4c546-4fc5-431f-94a6-9487827ca32c",
+    "activeVersionId": null,
+    "versionCounter": 69,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]

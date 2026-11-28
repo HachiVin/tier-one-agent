@@ -1,0 +1,3 @@
+# Data eval disimpan LF apa adanya, supaya sha256 di reviews_398.source.json tetap cocok
+# dengan file di disk setelah checkout di Windows (core.autocrlf).
+data/eval/** text eol=lf

@@ -1,0 +1,26 @@
+{
+  "dibuat": "2026-11-28",
+  "izin": "keputusan 5c pengguna, salin satu kali, read-only",
+  "repo_sumber": "complaint-triage-system",
+  "commit_sumber": "a313f2903a8961a5420c378954900cf2e2e4d81e",
+  "file_sumber": {
+    "data/annotation/human_test.jsonl": {
+      "sha256": "ee4e5c7b6abe9c26a9d56b3a03881f48471bd175a47250f0ee340430f563e159",
+      "ter_commit": true
+    },
+    "data/interim/brimo.jsonl": {
+      "sha256": "ea4d92afa5269166a1142457a0cbabd13dc8eaa46bf7a622f81f0872d4ed3a5b",
+      "ter_commit": false
+    }
+  },
+  "baris": 398,
+  "dikecualikan": "label dengan ragu=true",
+  "field": [
+    "id",
+    "text",
+    "urgency",
+    "aspect"
+  ],
+  "aspect": "label aspek dataset USH BRImo, bukan prediksi Triage",
+  "sha256": "876e701ac1b913293328c093167a93da4ad7da1def5d3f7ea8879bb25d9004c4"
+}

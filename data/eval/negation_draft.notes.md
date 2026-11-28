@@ -3,7 +3,7 @@
 Baca SETELAH melabeli `negation_draft.jsonl`, supaya label tidak terpengaruh maksud penyusun.
 
 Kolom yang diisi: `urgensi` (kritis/tinggi/normal menurut SOP-00.2), `jenis` (dana_tidak_masuk,
-akun_terkunci, transaksi_gagal, aplikasi_error, atau null bila di luar cakupan), dan
+akun_terkunci, transaksi_gagal, aplikasi_error, atau luar_cakupan), dan
 `menyebut_transaksi_tak_dikenal` (true/false).
 
 | id | maksud penyusun |

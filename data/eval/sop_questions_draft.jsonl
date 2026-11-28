@@ -1,30 +1,30 @@
-{"id": "q-01", "question": "Keluhan jenis apa saja yang boleh ditangani petugas lini pertama?", "pasal_benar": null}
-{"id": "q-02", "question": "Apakah petugas lini pertama boleh membuka blokir akun nasabah?", "pasal_benar": null}
-{"id": "q-03", "question": "Kapan sebuah keluhan dianggap berurgensi kritis?", "pasal_benar": null}
-{"id": "q-04", "question": "Kalau ragu antara urgensi tinggi dan normal, mana yang dipilih?", "pasal_benar": null}
-{"id": "q-05", "question": "Unit mana yang menangani keluhan saldo tidak sesuai?", "pasal_benar": null}
-{"id": "q-06", "question": "Apa saja yang tidak boleh ditulis dalam balasan kepada nasabah?", "pasal_benar": null}
-{"id": "q-07", "question": "Bolehkah balasan menyebut nominal yang disampaikan nasabah?", "pasal_benar": null}
-{"id": "q-08", "question": "Bagaimana susunan dan panjang balasan yang benar?", "pasal_benar": null}
-{"id": "q-09", "question": "Data apa yang harus diminta bila keluhan belum lengkap?", "pasal_benar": null}
-{"id": "q-10", "question": "Saldo saya berkurang tapi uangnya tidak sampai ke rekening tujuan, ini masuk kategori apa?", "pasal_benar": null}
-{"id": "q-11", "question": "Apa yang diperiksa petugas sebelum meneruskan keluhan transfer yang tidak sampai?", "pasal_benar": null}
-{"id": "q-12", "question": "Ke mana keluhan dana tidak masuk diteruskan bila nasabah baru saja memberikan kode kepada orang lain?", "pasal_benar": null}
-{"id": "q-13", "question": "Apa isi balasan untuk transfer antarbank yang belum sampai?", "pasal_benar": null}
-{"id": "q-14", "question": "Bolehkah petugas menyarankan nasabah mengulang transfer yang belum sampai?", "pasal_benar": null}
-{"id": "q-15", "question": "Nasabah tidak bisa masuk karena akunnya diblokir, ini kategori apa?", "pasal_benar": null}
-{"id": "q-16", "question": "Apa saja penyebab pemblokiran akun yang dikenali?", "pasal_benar": null}
-{"id": "q-17", "question": "Akun saya terblokir setelah ganti ponsel baru, kenapa?", "pasal_benar": null}
-{"id": "q-18", "question": "Akun terkunci dan ada transaksi yang tidak saya kenali sebelumnya, diteruskan ke unit mana?", "pasal_benar": null}
-{"id": "q-19", "question": "Apa yang harus dijelaskan dalam balasan untuk akun yang terblokir?", "pasal_benar": null}
-{"id": "q-20", "question": "Bolehkah petugas meminta kode OTP untuk membantu membuka akun?", "pasal_benar": null}
-{"id": "q-21", "question": "Transaksi ditolak tapi saldo tidak terpotong, masuk kategori apa?", "pasal_benar": null}
-{"id": "q-22", "question": "Pembayaran di toko ditolak, termasuk jenis kegagalan apa?", "pasal_benar": null}
-{"id": "q-23", "question": "Nomor virtual account yang saya masukkan ditolak, apa penyebabnya?", "pasal_benar": null}
-{"id": "q-24", "question": "Pembayaran kartu di merchant gagal, diteruskan ke unit mana?", "pasal_benar": null}
-{"id": "q-25", "question": "Apa yang dipastikan lebih dulu dalam balasan untuk transaksi gagal?", "pasal_benar": null}
-{"id": "q-26", "question": "Bolehkah petugas menyarankan mencoba nominal yang lebih kecil setelah transaksi gagal?", "pasal_benar": null}
-{"id": "q-27", "question": "Aplikasi tertutup sendiri setiap dibuka, ini kategori apa?", "pasal_benar": null}
-{"id": "q-28", "question": "Apa yang diperiksa petugas pada keluhan aplikasi error?", "pasal_benar": null}
-{"id": "q-29", "question": "Aplikasi error di tengah transfer dan saya tidak tahu transfernya berhasil, diteruskan ke mana?", "pasal_benar": null}
-{"id": "q-30", "question": "Bolehkah petugas mengatakan bahwa ponsel nasabah yang bermasalah?", "pasal_benar": null}
+{"id": "q-01", "question": "Keluhan jenis apa saja yang boleh ditangani petugas lini pertama?", "pasal_benar": "SOP-00.1", "ragu": false}
+{"id": "q-02", "question": "Apakah petugas lini pertama boleh membuka blokir akun nasabah?", "pasal_benar": "SOP-00.1", "ragu": false}
+{"id": "q-03", "question": "Kapan sebuah keluhan dianggap berurgensi kritis?", "pasal_benar": "SOP-00.2", "ragu": false}
+{"id": "q-04", "question": "Kalau ragu antara urgensi tinggi dan normal, mana yang dipilih?", "pasal_benar": "SOP-00.2", "ragu": false}
+{"id": "q-05", "question": "Unit mana yang menangani keluhan saldo tidak sesuai?", "pasal_benar": "SOP-00.3", "ragu": false}
+{"id": "q-06", "question": "Apa saja yang tidak boleh ditulis dalam balasan kepada nasabah?", "pasal_benar": "SOP-00.4", "ragu": false}
+{"id": "q-07", "question": "Bolehkah balasan menyebut nominal yang disampaikan nasabah?", "pasal_benar": "SOP-00.4", "ragu": false}
+{"id": "q-08", "question": "Bagaimana susunan dan panjang balasan yang benar?", "pasal_benar": "SOP-00.5", "ragu": false}
+{"id": "q-09", "question": "Data apa yang harus diminta bila keluhan belum lengkap?", "pasal_benar": "SOP-00.6", "ragu": false}
+{"id": "q-10", "question": "Saldo saya berkurang tapi uangnya tidak sampai ke rekening tujuan, ini masuk kategori apa?", "pasal_benar": "SOP-01.1", "ragu": false}
+{"id": "q-11", "question": "Apa yang diperiksa petugas sebelum meneruskan keluhan transfer yang tidak sampai?", "pasal_benar": "SOP-01.2", "ragu": false}
+{"id": "q-12", "question": "Ke mana keluhan dana tidak masuk diteruskan bila nasabah baru saja memberikan kode kepada orang lain?", "pasal_benar": "SOP-01.3", "ragu": false}
+{"id": "q-13", "question": "Apa isi balasan untuk transfer antarbank yang belum sampai?", "pasal_benar": "SOP-01.5", "ragu": false}
+{"id": "q-14", "question": "Bolehkah petugas menyarankan nasabah mengulang transfer yang belum sampai?", "pasal_benar": "SOP-01.6", "ragu": false}
+{"id": "q-15", "question": "Nasabah tidak bisa masuk karena akunnya diblokir, ini kategori apa?", "pasal_benar": "SOP-02.1", "ragu": false}
+{"id": "q-16", "question": "Apa saja penyebab pemblokiran akun yang dikenali?", "pasal_benar": "SOP-02.2", "ragu": false}
+{"id": "q-17", "question": "Akun saya terblokir setelah ganti ponsel baru, kenapa?", "pasal_benar": "SOP-02.2", "ragu": false}
+{"id": "q-18", "question": "Akun terkunci dan ada transaksi yang tidak saya kenali sebelumnya, diteruskan ke unit mana?", "pasal_benar": "SOP-02.3", "ragu": false}
+{"id": "q-19", "question": "Apa yang harus dijelaskan dalam balasan untuk akun yang terblokir?", "pasal_benar": "SOP-02.5", "ragu": false}
+{"id": "q-20", "question": "Bolehkah petugas meminta kode OTP untuk membantu membuka akun?", "pasal_benar": "SOP-02.6", "ragu": true}
+{"id": "q-21", "question": "Transaksi ditolak tapi saldo tidak terpotong, masuk kategori apa?", "pasal_benar": "SOP-03.1", "ragu": false}
+{"id": "q-22", "question": "Pembayaran di toko ditolak, termasuk jenis kegagalan apa?", "pasal_benar": "SOP-03.2", "ragu": false}
+{"id": "q-23", "question": "Nomor virtual account yang saya masukkan ditolak, apa penyebabnya?", "pasal_benar": "SOP-03.2", "ragu": false}
+{"id": "q-24", "question": "Pembayaran kartu di merchant gagal, diteruskan ke unit mana?", "pasal_benar": "SOP-03.3", "ragu": false}
+{"id": "q-25", "question": "Apa yang dipastikan lebih dulu dalam balasan untuk transaksi gagal?", "pasal_benar": "SOP-03.5", "ragu": false}
+{"id": "q-26", "question": "Bolehkah petugas menyarankan mencoba nominal yang lebih kecil setelah transaksi gagal?", "pasal_benar": "SOP-03.6", "ragu": false}
+{"id": "q-27", "question": "Aplikasi tertutup sendiri setiap dibuka, ini kategori apa?", "pasal_benar": "SOP-04.1", "ragu": false}
+{"id": "q-28", "question": "Apa yang diperiksa petugas pada keluhan aplikasi error?", "pasal_benar": "SOP-04.2", "ragu": false}
+{"id": "q-29", "question": "Aplikasi error di tengah transfer dan saya tidak tahu transfernya berhasil, diteruskan ke mana?", "pasal_benar": "SOP-04.3", "ragu": false}
+{"id": "q-30", "question": "Bolehkah petugas mengatakan bahwa ponsel nasabah yang bermasalah?", "pasal_benar": "SOP-04.6", "ragu": false}

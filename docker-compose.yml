@@ -1,6 +1,7 @@
 services:
   n8n:
-    image: n8nio/n8n
+    # Dipin ke versi yang dipakai saat workflow diekspor; naikkan dengan sengaja.
+    image: n8nio/n8n:2.48.7
     container_name: n8n
     ports:
       - "5678:5678"

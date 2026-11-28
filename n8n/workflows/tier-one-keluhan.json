@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-11-28T09:06:36.636Z",
+    "updatedAt": "2026-11-28T09:20:41.825Z",
     "createdAt": "2026-11-28T08:25:01.628Z",
     "id": "eS7xHaIQZqMI1q5A",
     "name": "Tier One - Keluhan Masuk",
@@ -11,7 +11,7 @@
       {
         "parameters": {
           "formTitle": "Keluhan Nasabah Bank Arunika",
-          "formDescription": "Sampaikan keluhan Anda. Tim kami akan segera menindaklanjuti.",
+          "formDescription": "Sampaikan keluhan Anda. Tim kami akan menindaklanjutinya.",
           "formFields": {
             "values": [
               {
@@ -162,7 +162,7 @@
       {
         "parameters": {
           "chatId": "ISI_CHAT_ID_TELEGRAM",
-          "text": "=📝 DRAF SIAP DITINJAU #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nDiteruskan ke: {{ $json.output.route_to }}\n\nDraf balasan:\n{{ $json.output.draft_reply }}\n\nRujukan SOP: {{ $json.output.sop_refs.join(', ') }}",
+          "text": "=📝 DRAF SIAP DITINJAU #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nDiteruskan ke: {{ $json.output.route_to }}\n\nDraf balasan:\n{{ $json.output.draft_reply.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}\n\nRujukan SOP: {{ $json.output.sop_refs.join(', ') }}",
           "additionalFields": {
             "appendAttribution": false,
             "parse_mode": "HTML"
@@ -187,7 +187,7 @@
       {
         "parameters": {
           "chatId": "ISI_CHAT_ID_TELEGRAM",
-          "text": "=🔴 ESKALASI #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nTangani oleh: {{ $json.output.route_to }}\n\nAlasan:\n{{ $json.output.reason }}",
+          "text": "=🔴 ESKALASI #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}\n\nKategori: {{ $json.output.category }}\nUrgensi: {{ $json.output.urgency }}\nTangani oleh: {{ $json.output.route_to }}\n\nAlasan:\n{{ $json.output.reason.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}",
           "additionalFields": {
             "appendAttribution": false,
             "parse_mode": "HTML"
@@ -212,7 +212,7 @@
       {
         "parameters": {
           "chatId": "ISI_CHAT_ID_TELEGRAM",
-          "text": "=⚠️ AGENT GAGAL #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan }}\n\nKeluhan ini perlu ditangani manual.\nError: {{ $json.error }}",
+          "text": "=⚠️ AGENT GAGAL #{{ $json.complaint_id }}\n\nKeluhan: {{ $('On form submission').item.json.Keluhan.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}\n\nKeluhan ini perlu ditangani manual.\nError: {{ String($json.error).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}",
           "additionalFields": {
             "appendAttribution": false,
             "parse_mode": "HTML"
@@ -237,7 +237,7 @@
       {
         "parameters": {
           "chatId": "ISI_CHAT_ID_TELEGRAM",
-          "text": "=⚠️ LAYANAN AGENT TIDAK TERSEDIA  Keluhan: {{ $('On form submission').item.json.Keluhan }}  Keluhan ini belum diproses agent dan perlu ditangani manual. Detail: {{ $json.error.message }}",
+          "text": "=⚠️ LAYANAN AGENT TIDAK TERSEDIA\n\nKeluhan: {{ $('On form submission').item.json.Keluhan.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}\n\nKeluhan ini belum diproses agent dan perlu ditangani manual.\nDetail: {{ $json.error.message.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }}",
           "additionalFields": {
             "appendAttribution": false,
             "parse_mode": "HTML"
@@ -250,7 +250,7 @@
           176
         ],
         "id": "7e9234a3-d80c-4577-9aef-2d075e3a30c2",
-        "name": "Send a text message",
+        "name": "Telegram Layanan Error",
         "webhookId": "73396682-f362-49dd-b5a3-492df917227c",
         "credentials": {
           "telegramApi": {
@@ -283,7 +283,7 @@
           ],
           [
             {
-              "node": "Send a text message",
+              "node": "Telegram Layanan Error",
               "type": "main",
               "index": 0
             }
@@ -326,9 +326,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "45b4c546-4fc5-431f-94a6-9487827ca32c",
+    "versionId": "784cfe55-08cd-43be-a67a-ee1b7f3f4b27",
     "activeVersionId": null,
-    "versionCounter": 69,
+    "versionCounter": 75,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],

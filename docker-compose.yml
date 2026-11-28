@@ -19,6 +19,30 @@ services:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
 
+  # Tier One. Dijalankan di container karena Smart App Control memblokir DLL
+  # torch di Windows. Satu jaringan default dengan pg dan n8n.
+  app:
+    build: .
+    container_name: tierone-app
+    env_file: .env
+    environment:
+      # Menimpa nilai .env yang menunjuk localhost milik Windows.
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@pg:5432/tierone
+      # Complaint Triage tetap berjalan di Windows.
+      TRIAGE_API_URL: http://host.docker.internal:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8100:8100"
+    volumes:
+      - .:/app
+      # Cache Hugging Face, supaya model e5 tidak diunduh ulang.
+      - hf_cache:/hf-cache
+    depends_on:
+      - pg
+    restart: unless-stopped
+
 volumes:
   n8n_data:
   pgdata:
+  hf_cache:

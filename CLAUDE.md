@@ -35,21 +35,42 @@ docs/sop/         dokumen SOP, sumber knowledge base
 docs/progress.md  status terakhir dan masalah terbuka
 scripts/          ingest SOP, jalankan eval
   compare_embed.py  pengukuran dua model embedding atas 10 query berlabel
+  run_cases.py      jalankan agent atas keluhan, cetak draf, penolakan, guard_flags
+Dockerfile        image service app; kode di-mount, tidak di-COPY
 tests/            pytest
 data/eval/        set uji
 ```
 
 ## Perintah
 
+Tier One berjalan di container `app`, karena Smart App Control di Windows
+memblokir DLL torch (model embedding). Complaint Triage tetap berjalan di
+Windows di port 8000; container memanggilnya lewat `host.docker.internal`.
+
 ```powershell
-docker compose up -d                    # n8n + postgres
+docker compose build app                # build ulang hanya bila requirements.txt berubah
+docker compose up -d                    # n8n + postgres + app (uvicorn --reload di 8100)
+docker compose logs -f app              # log uvicorn
+
+# Semua yang memuat model embedding dijalankan di dalam container
+docker compose exec app python scripts/ingest_sop.py   # isi tabel sop_chunks
+docker compose exec app python scripts/run_cases.py "keluhan satu" "keluhan dua"
+docker compose exec app python scripts/run_eval.py     # hasilkan angka di PRD bagian 4
+```
+
+Kode di-mount ke `/app`, jadi perubahan langsung terbaca tanpa build ulang.
+Di dalam container `DATABASE_URL` menunjuk host `pg` dan `TRIAGE_API_URL`
+menunjuk `http://host.docker.internal:8000`; keduanya ditimpa di
+`docker-compose.yml`, nilai di `.env` tetap untuk Windows. Model Hugging Face
+di-cache di volume `hf_cache`.
+
+Tes dan lint tetap dari Windows, karena tesnya tidak memuat model:
+
+```powershell
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8100
 pytest
 ruff check .
-python scripts/ingest_sop.py            # isi tabel sop_chunks
-python scripts/run_eval.py              # hasilkan angka di PRD bagian 4
 ```
 
 Port 8100 dipakai supaya tidak bentrok dengan Complaint Triage di 8000.

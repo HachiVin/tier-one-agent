@@ -1,0 +1,6 @@
+# Konteks build hanya butuh requirements.txt; kode di-mount saat runtime.
+.venv/
+.env
+.git/
+**/__pycache__/
+data/

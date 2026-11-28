@@ -90,8 +90,10 @@ CREATE INDEX IF NOT EXISTS idx_sop_embedding
 CREATE INDEX IF NOT EXISTS idx_complaints_embedding
     ON complaints USING hnsw (embedding vector_cosine_ops);
 
--- Kasus lampau untuk find_similar_cases: keluhan yang sudah selesai ditangani.
--- Tidak ada tabel terpisah; riwayat sistem ini sendiri yang jadi sumbernya.
+-- Kasus lampau untuk find_similar_cases: hanya riwayat kasus (source='riwayat'),
+-- dibangun oleh scripts/build_history.py dari ulasan di luar sampel eval.
+-- Keluhan dari webhook dan run eval sengaja tidak ikut, supaya butir eval tidak
+-- melihat keputusan agent atas butir lain (izin pengguna, rencana eval #4).
 DROP VIEW IF EXISTS v_past_cases;
 CREATE VIEW v_past_cases AS
 SELECT c.id,
@@ -104,7 +106,8 @@ SELECT c.id,
        a.created_at
 FROM complaints c
 JOIN actions a ON a.complaint_id = c.id
-WHERE c.embedding IS NOT NULL;
+WHERE c.embedding IS NOT NULL
+  AND c.source = 'riwayat';
 
 -- Ringkasan untuk dashboard dan eval.
 DROP VIEW IF EXISTS v_handling;

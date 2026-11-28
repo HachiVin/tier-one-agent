@@ -57,6 +57,7 @@ class FakeStore:
         self.complaints: list[str] = []
         self.steps: list[dict] = []
         self.actions: list[Any] = []
+        self.guard_flags: list[list[str]] = []
 
     def create_complaint(self, text: str, embedding: list[float]) -> int:
         self.complaints.append(text)
@@ -70,8 +71,9 @@ class FakeStore:
         self.steps.append({"step_no": step_no, "tool": tool, "input": tool_input,
                            "output": tool_output, "tokens_in": tokens_in, "error": error})
 
-    def save_action(self, complaint_id: int, output: Any) -> None:
+    def save_action(self, complaint_id: int, output: Any, guard_flags: list[str]) -> None:
         self.actions.append(output)
+        self.guard_flags.append(list(guard_flags))
 
     def tools_called(self) -> list[str | None]:
         return [s["tool"] for s in self.steps]
@@ -368,3 +370,57 @@ def test_normal_path_does_not_fetch_definitions() -> None:
     result = run_agent("force close", deps)
 
     assert "get_definition" not in result.tool_sequence
+
+
+def test_draft_violation_is_rejected_and_every_flag_is_saved() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    bad = "Ini kesalahan sistem kami, akan selesai dalam 3 hari kerja."
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs, draft_reply=bad))),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    rejection = deps.store.rejections()[0]
+    assert rejection.startswith("[larangan draf PRD 7.3]")
+    assert "pengakuan_kesalahan: 'kesalahan sistem kami'" in rejection
+    assert "janji_waktu: '3 hari kerja'" in rejection
+    assert result.status == "done"
+    assert result.output.draft_reply == "Laporan Anda sedang kami telusuri."
+    assert deps.store.guard_flags == [
+        ["1:pengakuan_kesalahan:kesalahan sistem kami", "1:janji_waktu:3 hari kerja"]
+    ]
+
+
+def test_guard_message_is_joined_with_other_problems() -> None:
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", ["SOP-04.3"],
+                                             draft_reply="Saldo 150rb akan dicek."))),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle",
+                                             ["SOP-04.3", *guide_refs("aplikasi_error")]))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    run_agent("force close", deps)
+
+    rejection = deps.store.rejections()[0]
+    assert rejection.startswith("[panduan balasan]")
+    assert "nominal: '150rb'" in rejection
+    assert deps.store.guard_flags == [["1:nominal:150rb"]]
+
+
+def test_clean_run_saves_empty_guard_flags() -> None:
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle",
+                                             ["SOP-04.3", *guide_refs("aplikasi_error")]))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    run_agent("force close", deps)
+
+    assert deps.store.guard_flags == [[]]

@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
 from tierone import prompts
+from tierone.guard import Violation, check_draft, rejection_message
 from tierone.llm import LLMReply, NoToolCallError, ToolCall
 from tierone.schema import AgentOutput, AgentResult, Decision, FindSimilarArgs, SearchSopArgs
 
@@ -52,7 +53,9 @@ class AuditStore(Protocol):
         tool_output: Any, tokens_in: int, tokens_out: int, latency_ms: int, error: str | None,
     ) -> None: ...
 
-    def save_action(self, complaint_id: int, output: AgentOutput) -> None: ...
+    def save_action(
+        self, complaint_id: int, output: AgentOutput, guard_flags: list[str]
+    ) -> None: ...
 
 
 @dataclass
@@ -184,9 +187,25 @@ def required_decision(
 
 
 def check_answer(
+    output: AgentOutput, state: AgentState, evidence: Evidence, threshold: float,
+    violations: list[Violation] | None = None,
+) -> str | None:
+    """Periksa jawaban LLM; kembalikan pesan yang menyebut aturan yang dilanggar.
+
+    Pelanggaran larangan draf (PRD 7.3) digabung dengan masalah lain dalam satu
+    pesan, supaya LLM memperbaiki semuanya dalam satu langkah.
+    """
+    problems = [structural_problem(output, state, evidence, threshold)]
+    if violations:
+        problems.append(rejection_message(violations))
+    message = " ".join(p for p in problems if p)
+    return message or None
+
+
+def structural_problem(
     output: AgentOutput, state: AgentState, evidence: Evidence, threshold: float
 ) -> str | None:
-    """Periksa jawaban LLM; kembalikan pesan yang menyebut aturan yang dilanggar."""
+    """Aturan selain isi draf: urgensi, kategori, rujukan, unit, dan keputusan PRD 7.2."""
     classification = state["classification"]
     if output.urgency != classification["urgency"]:
         return f"[urgensi] urgency harus sama dengan hasil klasifikasi: {classification['urgency']}"
@@ -219,6 +238,10 @@ class AgentRun:
         self.tool_sequence: list[str] = []
         self.evidence = Evidence()
         self.llm_steps = 0
+        # Semua pelanggaran PRD 7.3 selama run, termasuk di draf yang kemudian
+        # diperbaiki; disimpan ke actions.guard_flags sebagai "<draf ke>:<aturan>:<potongan>".
+        self.guard_flags: list[str] = []
+        self.drafts_checked = 0
 
     # --- pencatatan -------------------------------------------------------
 
@@ -361,7 +384,7 @@ class AgentRun:
         return {"status": "failed", "error": STEP_LIMIT_ERROR}
 
     def finish(self, state: AgentState) -> AgentState:
-        self.deps.store.save_action(self.complaint_id, state["output"])
+        self.deps.store.save_action(self.complaint_id, state["output"], self.guard_flags)
         return {"status": "done"}
 
     # --- eksekusi tool dari LLM ------------------------------------------
@@ -442,11 +465,22 @@ class AgentRun:
             output = AgentOutput.model_validate_json(call.arguments)
         except ValidationError as exc:
             return self.reject(call, f"Jawaban tidak sesuai skema: {exc}"), None
-        problem = check_answer(output, state, self.evidence, self.deps.threshold)
+        problem = check_answer(
+            output, state, self.evidence, self.deps.threshold, self.guard(output)
+        )
         if problem:
             return self.reject(call, problem), None
         self.log("submit_answer", output.model_dump(), {"accepted": True})
         return json.dumps({"accepted": True}), output
+
+    def guard(self, output: AgentOutput) -> list[Violation]:
+        """Periksa draf dengan guard.py dan catat pelanggarannya, diterima atau tidak."""
+        if output.draft_reply is None:
+            return []
+        self.drafts_checked += 1
+        violations = check_draft(output.draft_reply)
+        self.guard_flags.extend(v.flag(self.drafts_checked) for v in violations)
+        return violations
 
     def result(self, state: AgentState) -> AgentResult:
         return AgentResult(

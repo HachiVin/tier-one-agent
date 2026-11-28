@@ -85,12 +85,14 @@ class PostgresAuditStore:
                  tokens_in, tokens_out, latency_ms, error),
             )
 
-    def save_action(self, complaint_id: int, output: AgentOutput) -> None:
-        """Simpan keputusan akhir. guard_flags kosong sampai guard.py dikerjakan."""
+    def save_action(
+        self, complaint_id: int, output: AgentOutput, guard_flags: list[str]
+    ) -> None:
+        """Simpan keputusan akhir beserta seluruh pelanggaran PRD 7.3 selama run."""
         with get_conn() as conn:
             conn.execute(
                 "INSERT INTO actions (complaint_id, decision, route_to, reason,"
-                " draft_reply, sop_refs, guard_flags) VALUES (%s, %s, %s, %s, %s, %s, '{}')",
+                " draft_reply, sop_refs, guard_flags) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                 (complaint_id, output.decision, output.route_to, output.reason,
-                 output.draft_reply, output.sop_refs),
+                 output.draft_reply, output.sop_refs, guard_flags),
             )

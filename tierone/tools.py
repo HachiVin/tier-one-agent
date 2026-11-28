@@ -49,6 +49,10 @@ class TriageError(RuntimeError):
     """Complaint Triage tidak bisa dihubungi atau membalas dengan respons tak valid."""
 
 
+class TriageUnavailableError(TriageError):
+    """Complaint Triage tidak bisa dihubungi sama sekali (koneksi ditolak, timeout)."""
+
+
 def candidate_types_for(aspect: str) -> list[str]:
     """Petakan label aspek Triage ke kandidat jenis; label tak dikenal adalah error."""
     if aspect not in ASPECT_TO_TYPES:
@@ -69,7 +73,9 @@ def _post_classify(text: str, client: httpx.Client | None) -> TriageAnalysis:
             f"Complaint Triage membalas HTTP {exc.response.status_code} dari {url}"
         ) from exc
     except httpx.HTTPError as exc:
-        raise TriageError(f"Complaint Triage tidak bisa dihubungi di {url}: {exc}") from exc
+        raise TriageUnavailableError(
+            f"Complaint Triage tidak bisa dihubungi di {url}: {exc}"
+        ) from exc
     except ValidationError as exc:
         raise TriageError(f"Respons Complaint Triage tidak sesuai skema: {exc}") from exc
     finally:

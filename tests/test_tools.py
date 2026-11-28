@@ -11,6 +11,7 @@ from tierone import tools
 from tierone.tools import (
     ASPECT_TO_TYPES,
     TriageError,
+    TriageUnavailableError,
     build_search_sop_sql,
     classify_complaint,
     find_similar_cases,
@@ -67,13 +68,15 @@ def test_classify_raises_when_unreachable() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused", request=request)
 
-    with pytest.raises(TriageError, match="tidak bisa dihubungi"):
+    with pytest.raises(TriageUnavailableError, match="tidak bisa dihubungi"):
         classify_complaint("x", client=client_returning(handler))
 
 
 def test_classify_raises_on_http_error() -> None:
-    with pytest.raises(TriageError, match="HTTP 503"):
+    with pytest.raises(TriageError, match="HTTP 503") as info:
         classify_complaint("x", client=client_returning(lambda r: httpx.Response(503)))
+    # Triage menjawab, jadi bukan "tidak bisa dihubungi"; /handle membalas 502.
+    assert not isinstance(info.value, TriageUnavailableError)
 
 
 def test_classify_raises_on_unexpected_body() -> None:

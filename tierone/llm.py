@@ -23,6 +23,17 @@ class NoToolCallError(RuntimeError):
     """Model tidak memanggil tool walau diwajibkan; loop agent mengirim NUDGE_SUBMIT."""
 
 
+class RateLimitedError(RuntimeError):
+    """Penyedia LLM menolak karena rate limit (HTTP 429).
+
+    retry_after berisi header Retry-After dari penyedia, bila dikirim.
+    """
+
+    def __init__(self, message: str, retry_after: str | None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
 def error_detail(exc: Any) -> str:
     """Pesan error API selengkapnya untuk kolom error agent_steps.
 
@@ -68,7 +79,7 @@ class OpenAICompatibleLLM:
 
     def __call__(self, messages: list[dict], tools: list[dict]) -> LLMReply:
         """Kirim percakapan dan daftar tool, kembalikan LLMReply."""
-        from openai import BadRequestError
+        from openai import BadRequestError, RateLimitError
 
         started = time.perf_counter()
         try:
@@ -84,6 +95,9 @@ class OpenAICompatibleLLM:
             if NO_TOOL_CALL_MARKER in detail:
                 raise NoToolCallError(detail) from exc
             raise
+        except RateLimitError as exc:
+            retry_after = exc.response.headers.get("retry-after")
+            raise RateLimitedError(error_detail(exc), retry_after) from exc
         message = response.choices[0].message
         calls = [
             ToolCall(c.id, c.function.name, c.function.arguments)

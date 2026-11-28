@@ -19,8 +19,16 @@ from pydantic import ValidationError
 
 from tierone import prompts
 from tierone.guard import Violation, check_draft, rejection_message
-from tierone.llm import LLMReply, NoToolCallError, ToolCall
-from tierone.schema import AgentOutput, AgentResult, Decision, FindSimilarArgs, SearchSopArgs
+from tierone.llm import LLMReply, NoToolCallError, RateLimitedError, ToolCall
+from tierone.schema import (
+    AgentOutput,
+    AgentResult,
+    Decision,
+    Failure,
+    FindSimilarArgs,
+    SearchSopArgs,
+)
+from tierone.tools import TriageError, TriageUnavailableError
 
 # Batas langkah agent, tetap 6 (PRD 6; CLAUDE.md melarang mengubahnya).
 # Satu langkah = satu panggilan LLM beserta tool yang dimintanya; classify_complaint
@@ -97,6 +105,8 @@ class AgentState(TypedDict, total=False):
     output: AgentOutput | None
     status: str
     error: str | None
+    failure: Failure | None
+    retry_after: str | None
 
 
 def default_deps() -> AgentDeps:
@@ -413,7 +423,7 @@ class AgentRun:
     def step_limit(self, state: AgentState) -> AgentState:
         """Batas langkah tercapai: dicatat gagal tanpa keputusan dan tanpa draf."""
         self.log(None, {"llm_steps": state["llm_steps"]}, None, error=STEP_LIMIT_ERROR)
-        return {"status": "failed", "error": STEP_LIMIT_ERROR}
+        return {"status": "failed", "error": STEP_LIMIT_ERROR, "failure": "step_limit"}
 
     def finish(self, state: AgentState) -> AgentState:
         self.deps.store.save_action(self.complaint_id, state["output"], self.guard_flags)
@@ -524,8 +534,12 @@ class AgentRun:
         return violations
 
     def result(self, state: AgentState) -> AgentResult:
+        status = state.get("status", "failed")
         return AgentResult(
-            status=state.get("status", "failed"),
+            status=status,
+            failure=state.get("failure") or (None if status == "done" else "error"),
+            retry_after=state.get("retry_after"),
+            guard_flags=self.guard_flags,
             complaint_id=self.complaint_id,
             output=state.get("output") if state.get("status") == "done" else None,
             error=state.get("error"),
@@ -561,5 +575,20 @@ def run_agent(text: str, deps: AgentDeps | None = None) -> AgentResult:
     try:
         final = build_graph(run).invoke(initial, {"recursion_limit": 4 * MAX_STEPS + 10})
     except StepError as exc:
-        return run.result({"status": "failed", "error": str(exc)})
+        failure, retry_after = classify_failure(exc)
+        return run.result({
+            "status": "failed", "error": str(exc), "failure": failure, "retry_after": retry_after,
+        })
     return run.result(final)
+
+
+def classify_failure(exc: StepError) -> tuple[Failure, str | None]:
+    """Jenis kegagalan dari penyebab asli StepError, beserta Retry-After bila ada."""
+    cause = exc.__cause__
+    if isinstance(cause, RateLimitedError):
+        return "rate_limited", cause.retry_after
+    if isinstance(cause, TriageUnavailableError):
+        return "triage_unavailable", None
+    if isinstance(cause, TriageError):
+        return "triage_error", None
+    return "error", None

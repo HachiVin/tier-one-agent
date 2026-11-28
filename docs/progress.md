@@ -1,6 +1,6 @@
 # Progress Tier One
 
-Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "tool choice auto".
+Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "handle endpoint".
 
 ## Status per hari (rencana PRD)
 
@@ -9,12 +9,48 @@ Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "tool choice a
 | 1 | Tools, PRD, kerangka repo, dokumen SOP, skema database | Selesai |
 | 2 | Ingest SOP ke pgvector, `search_sop` jalan dan teruji | Selesai. 30 pasal, 4 bertanda `internal_only`, model `intfloat/multilingual-e5-small` |
 | 3 | Loop agent, tiga tool, keluaran terstruktur | Selesai. Diuji manual, belum dengan set uji |
-| 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Sebagian. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 selesai dan mengisi `actions.guard_flags`. `/handle` di `app/main.py` belum ada (baru `/health`), n8n dan Telegram belum |
+| 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Sebagian. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 selesai dan mengisi `actions.guard_flags`. `POST /handle` selesai dan teruji sungguhan dari container maupun dari Windows. n8n dan Telegram belum |
 | 5 | Eval harness, jalankan, catat angkanya | Belum. `scripts/run_eval.py` dan `data/eval/` masih kosong. Ambang 0,84 belum dikalibrasi |
 | 6 | README, rekaman demo, rapikan | Belum. README berisi keputusan desain (embedding, tool_choice) |
 | 7 | Cadangan | — |
 
-Langkah berikutnya: `/handle`, lalu n8n dan Telegram.
+Langkah berikutnya: workflow n8n (webhook memanggil `/handle`) dan pengiriman ke Telegram.
+
+## POST /handle
+
+Badan `{"text": "..."}`, 1–3000 karakter (sama dengan Complaint Triage); di luar
+itu 422. Header `X-API-Key` wajib sama dengan `HANDLE_API_KEY` di `.env`; tanpa
+kunci, kunci salah, atau `HANDLE_API_KEY` kosong di server: 401. Kunci sudah
+dibangkitkan acak di `.env` lokal; `.env.example` berisi nilai kosong.
+
+| Hasil | HTTP | Badan |
+| --- | --- | --- |
+| `done` | 200 | `complaint_id`, `status`, `output` (AgentOutput + `guard_flags`), `llm_steps`, `tool_sequence` |
+| `failed` karena batas langkah | 200 | sama, `status: "failed"`, `output: null`, `error: "batas langkah tercapai"` |
+| Complaint Triage tidak bisa dihubungi (koneksi, timeout) | 503 | `detail`, `failure: "triage_unavailable"`, `complaint_id` |
+| Complaint Triage membalas HTTP error atau respons tak sesuai skema | 502 | `failure: "triage_error"` |
+| Groq rate limit | 429 | `failure: "rate_limited"`, header `Retry-After` bila Groq mengirimnya |
+| Kegagalan lain (database, LLM error lain) | 500 | `failure: "error"` |
+
+Jenis kegagalan ditentukan `classify_failure` di `agent.py` dari penyebab asli
+`StepError` (`TriageUnavailableError`, `TriageError`, `RateLimitedError` dari
+`llm.py`), lalu dipetakan ke HTTP di `app/main.py`. Catatan: OpenAI SDK sudah
+mencoba ulang 429 dua kali sendiri sebelum `RateLimitedError` muncul.
+
+Uji sungguhan 2026-11-28: keluhan akun terkunci 200 dalam 27 detik (3 langkah,
+`guard_flags` kosong), keluhan aplikasi error dari Windows lewat
+`Invoke-RestMethod` 200 (3 langkah), kunci salah 401. Kedua run sudah dihapus.
+503 dan 429 hanya diuji lewat TestClient.
+
+Panggilan dari Windows (PowerShell 5.1):
+
+```powershell
+$key = (Select-String -Path .env -Pattern '^HANDLE_API_KEY=(.+)$').Matches[0].Groups[1].Value
+$body = @{ text = "aplikasi error terus setiap buka menu transfer" } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8100/handle -Method Post -TimeoutSec 300 `
+  -Headers @{ "X-API-Key" = $key } -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) | ConvertTo-Json -Depth 5
+```
 
 ## Lingkungan: Tier One berjalan di Docker
 
@@ -52,7 +88,8 @@ lengkapnya di CLAUDE.md bagian Perintah.
 | `c728269` guard | `check_draft` berbasis regex untuk tiga larangan PRD 7.3, digabung ke `check_answer`, semua pelanggaran selama run ke `actions.guard_flags` |
 | `fac19a1` docker app | Dockerfile, service `app`, `scripts/run_cases.py`, CLAUDE.md bagian Perintah |
 | `ee55ee3` log failed generation | Kolom `error` memuat badan error penyedia utuh, termasuk `failed_generation` Groq |
-| tool choice auto | `tool_choice="auto"`, jawaban dari teks divalidasi Pydantic dan ditandai `source: "text"`, larangan janji waktu di prompt dipertegas |
+| `79874ba` tool choice auto | `tool_choice="auto"`, jawaban dari teks divalidasi Pydantic dan ditandai `source: "text"`, larangan janji waktu di prompt dipertegas |
+| handle endpoint | `POST /handle` dengan `X-API-Key`, `failure` di `AgentResult`, `TriageUnavailableError`, `RateLimitedError` |
 
 ## Format guard_flags
 

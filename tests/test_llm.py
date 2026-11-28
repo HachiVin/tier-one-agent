@@ -58,3 +58,22 @@ def test_default_tool_choice_is_auto() -> None:
         llm([], [])
 
     assert seen["tool_choice"] == "auto"
+
+
+def test_rate_limit_becomes_rate_limited_error_with_retry_after() -> None:
+    from openai import RateLimitError
+
+    from tierone.llm import RateLimitedError
+
+    response = httpx.Response(429, headers={"retry-after": "12"},
+                              request=httpx.Request("POST", "http://llm.test"))
+    exc = RateLimitError("Error code: 429 - Rate limit reached", response=response,
+                         body={"message": "Rate limit reached", "code": "rate_limit_exceeded"})
+    llm = OpenAICompatibleLLM(load_settings())
+    llm.client = raising_client(exc)
+
+    with pytest.raises(RateLimitedError) as info:
+        llm([], [])
+
+    assert info.value.retry_after == "12"
+    assert "rate_limit_exceeded" in str(info.value)

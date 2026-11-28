@@ -26,6 +26,8 @@ class Settings:
     triage_api_url: str
     embed_model: str
     sop_similarity_threshold: float
+    # Kunci header X-API-Key untuk POST /handle. Kosong berarti semua permintaan ditolak.
+    handle_api_key: str
 
 
 def load_settings() -> Settings:
@@ -41,4 +43,5 @@ def load_settings() -> Settings:
         sop_similarity_threshold=float(
             os.getenv("SOP_SIMILARITY_THRESHOLD", str(DEFAULT_SOP_SIMILARITY_THRESHOLD))
         ),
+        handle_api_key=os.getenv("HANDLE_API_KEY", ""),
     )

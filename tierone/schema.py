@@ -74,10 +74,20 @@ class AgentOutput(BaseModel):
         return self
 
 
+# Penyebab status failed. step_limit adalah hasil agent (PRD 7.2), sisanya
+# kegagalan layanan luar; app/main.py memetakan tiap jenis ke kode HTTP.
+Failure = Literal["step_limit", "triage_unavailable", "triage_error", "rate_limited", "error"]
+
+
 class AgentResult(BaseModel):
     """Hasil satu eksekusi agent. status failed berarti tidak ada keputusan (PRD 7.2)."""
 
     status: Literal["done", "failed"]
+    failure: Failure | None = None
+    # Header Retry-After dari penyedia LLM, hanya bila failure rate_limited.
+    retry_after: str | None = None
+    # Semua pelanggaran PRD 7.3 selama run, sama dengan actions.guard_flags.
+    guard_flags: list[str] = Field(default_factory=list)
     complaint_id: int | None
     output: AgentOutput | None
     error: str | None

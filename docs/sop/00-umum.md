@@ -42,7 +42,7 @@ Kasus sulit:
 | Tim Keamanan Akun | Pemblokiran, dugaan akses tidak berwenang, pemulihan akses |
 | Tim Operasional Kartu | Transaksi kartu, gagal bayar merchant, otorisasi ganda |
 | Tim Teknis Aplikasi | Galat aplikasi, gagal masuk karena sistem, pembaruan versi |
-| Tim Fraud | Setiap keluhan yang menyebut penipuan, pemerasan, atau rekening penampung |
+| Tim Fraud | Setiap keluhan yang menyebut penipuan, pemerasan, rekening penampung, atau transaksi yang tidak dikenali nasabah |
 
 ## SOP-00.4 Isi balasan yang dilarang
 

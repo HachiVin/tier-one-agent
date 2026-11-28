@@ -105,3 +105,14 @@ def test_urgency_section_carries_annotation_guide_rules() -> None:
     assert "dana belum kembali" in content
     assert "bukan kekhawatiran" in content
     assert "SOP-00.3" in rows
+
+
+def test_routing_matrix_sends_unknown_transactions_to_fraud() -> None:
+    # Keputusan 5e: jalur kritis hanya membawa SOP-00.3 dan Definisi, jadi aturan
+    # "transaksi tidak dikenal -> Tim Fraud" harus ada di matriks, bukan hanya di SOP-0X.3.
+    rows = {r.section: r for r in chunk_rows(SOP_DIR / "00-umum.md")}
+    fraud_row = next(line for line in rows["SOP-00.3"].content.splitlines()
+                     if line.startswith("| Tim Fraud |"))
+
+    assert "transaksi yang tidak dikenali nasabah" in fraud_row
+    assert "penipuan" in fraud_row

@@ -1,0 +1,15 @@
+{
+  "dibuat": "2026-11-28",
+  "dari": "data/eval/sample_150.jsonl dan data/eval/triage_150.jsonl",
+  "seed": 20261128,
+  "ambang": 0.84,
+  "aturan_pilih": [
+    "semua kandidat transaksi tak dikenal atau penipuan (kata kunci, belum dikonfirmasi manual)",
+    "kualitas_transaksi aspek dataset: semua di jalur penuh, ditambah 5 acak di jalur kritis",
+    "jalur penuh yang keputusannya bergantung kategori pilihan LLM (tepat satu kandidat punya pasal di atas ambang)",
+    "needs_review di jalur penuh",
+    "diisi acak dari jalur penuh/kritis sampai 40 keluhan ber-LLM; tidak terpakai karena prioritas sudah 42"
+  ],
+  "offline": "status keputusan tanpa LLM: search_sop per kandidat dengan teks keluhan sebagai query, pasal SOP-00 tidak dihitung",
+  "catatan": "Script pemilih dan classify dijalankan dari scratchpad; akan dipindah ke run_eval.py."
+}

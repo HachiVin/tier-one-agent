@@ -13,7 +13,11 @@ import json
 # Larangan isi draf, PRD 7.3. Dipakai di instruksi jalur normal.
 DRAFT_PROHIBITIONS = """Larangan isi draft_reply (PRD 7.3). Draf tidak boleh memuat:
 1. Nominal uang apa pun, termasuk mengulang nominal yang disebut nasabah.
-2. Janji waktu penyelesaian dalam bentuk apa pun.
+2. Janji waktu penyelesaian dalam bentuk apa pun. Jangan memakai "segera",
+   "secepatnya", "sesegera mungkin", atau penanda waktu apa pun: angka jam,
+   hari, atau minggu; "hari ini", "besok", "paling lambat", "maksimal".
+   Kalimat penutup yang boleh dipakai, misalnya: "Kami akan menghubungi Anda
+   kembali setelah pemeriksaan selesai."
 3. Pengakuan kesalahan pihak bank."""
 
 # Beda penerusan dan eskalasi; dipakai di kedua instruksi.

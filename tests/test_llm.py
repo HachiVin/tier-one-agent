@@ -43,3 +43,18 @@ def test_no_tool_call_error_keeps_full_body_with_failed_generation() -> None:
     assert message.startswith("Error code: 400 - ")
     assert '"failed_generation": "Terima kasih, laporan Anda kami terima."' in message
     assert '"code": "tool_use_failed"' in message
+
+
+def test_default_tool_choice_is_auto() -> None:
+    seen: dict = {}
+
+    def create(**kwargs):
+        seen.update(kwargs)
+        raise RuntimeError("berhenti setelah kwargs terekam")
+
+    llm = OpenAICompatibleLLM(load_settings())
+    llm.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    with pytest.raises(RuntimeError):
+        llm([], [])
+
+    assert seen["tool_choice"] == "auto"

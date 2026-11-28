@@ -39,6 +39,10 @@ ROUTING_SECTION = "SOP-00.3"
 # Pasal ketentuan umum tidak dihitung untuk syarat ambang PRD 7.2.
 GENERAL_SOP_PREFIX = "SOP-00."
 STEP_LIMIT_ERROR = "batas langkah tercapai"
+# Penanda di agent_steps untuk jawaban yang ditulis model sebagai teks biasa,
+# bukan lewat tool call submit_answer (tool_choice "auto").
+TEXT_SOURCE = "text"
+TEXT_ANSWER_CALL_ID = "text-answer"
 
 
 class AuditStore(Protocol):
@@ -88,6 +92,8 @@ class AgentState(TypedDict, total=False):
     messages: list[dict]
     llm_steps: int
     pending: list[ToolCall]
+    # Isi balasan LLM terakhir bila tidak memanggil tool sama sekali.
+    text_reply: str | None
     output: AgentOutput | None
     status: str
     error: str | None
@@ -271,9 +277,12 @@ class AgentRun:
         self.log(name, tool_input, result, latency_ms=int((time.perf_counter() - started) * 1000))
         return result
 
-    def reject(self, call: ToolCall, message: str) -> str:
+    def reject(self, call: ToolCall, message: str, source: str | None = None) -> str:
         """Catat argumen tool yang ditolak dan kembalikan pesannya untuk LLM."""
-        self.log(call.name, {"arguments": call.arguments}, None, error=message)
+        tool_input = {"arguments": call.arguments}
+        if source:
+            tool_input["source"] = source
+        self.log(call.name, tool_input, None, error=message)
         return json.dumps({"error": message}, ensure_ascii=False)
 
     # --- node graph -------------------------------------------------------
@@ -346,7 +355,7 @@ class AgentRun:
             ms = int((time.perf_counter() - started) * 1000)
             self.log(None, {"llm_step": step}, None, latency_ms=ms, error=f"NoToolCallError: {exc}")
             self.llm_steps = step
-            return {"llm_steps": step, "pending": []}
+            return {"llm_steps": step, "pending": [], "text_reply": None}
         except Exception as exc:
             ms = int((time.perf_counter() - started) * 1000)
             message = f"{type(exc).__name__}: {exc}"
@@ -359,19 +368,42 @@ class AgentRun:
         )
         self.llm_steps = step
         messages = [*state["messages"], assistant_message(reply)]
-        return {"messages": messages, "llm_steps": step, "pending": reply.tool_calls}
+        text_reply = None if reply.tool_calls else reply.content
+        return {
+            "messages": messages, "llm_steps": step, "pending": reply.tool_calls,
+            "text_reply": text_reply,
+        }
 
     def run_tools(self, state: AgentState) -> AgentState:
         """Jalankan semua tool yang diminta LLM pada langkah terakhir."""
         messages = list(state["messages"])
         output: AgentOutput | None = None
         if not state["pending"]:
-            messages.append({"role": "user", "content": prompts.NUDGE_SUBMIT})
+            output = self.text_answer(state, messages)
         for call in state["pending"]:
             content, accepted = self.dispatch(call, state)
             output = output or accepted
             messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
         return {"messages": messages, "pending": [], "output": output}
+
+    def text_answer(self, state: AgentState, messages: list[dict]) -> AgentOutput | None:
+        """Balasan tanpa tool call: jawaban bila lolos skema submit_answer, selain itu nudge.
+
+        Jawaban dari teks diperlakukan persis seperti submit_answer (check_answer dan
+        guard), dengan penanda source "text" di agent_steps. Karena tidak ada
+        tool_call_id, penolakannya dikirim sebagai pesan user, bukan pesan tool.
+        """
+        content = state.get("text_reply") or ""
+        try:
+            parsed = AgentOutput.model_validate_json(content)
+        except ValidationError:
+            messages.append({"role": "user", "content": prompts.NUDGE_SUBMIT})
+            return None
+        call = ToolCall(TEXT_ANSWER_CALL_ID, "submit_answer", content)
+        reply_content, accepted = self.judge(parsed, call, state, TEXT_SOURCE)
+        if accepted is None:
+            messages.append({"role": "user", "content": reply_content})
+        return accepted
 
     def route_after_tools(self, state: AgentState) -> str:
         if state.get("output") is not None:
@@ -465,13 +497,22 @@ class AgentRun:
             output = AgentOutput.model_validate_json(call.arguments)
         except ValidationError as exc:
             return self.reject(call, f"Jawaban tidak sesuai skema: {exc}"), None
+        return self.judge(output, call, state, None)
+
+    def judge(
+        self, output: AgentOutput, call: ToolCall, state: AgentState, source: str | None
+    ) -> tuple[str, AgentOutput | None]:
+        """check_answer dan guard atas jawaban yang lolos skema; source "text" bila dari teks."""
         problem = check_answer(
             output, state, self.evidence, self.deps.threshold, self.guard(output)
         )
         if problem:
-            return self.reject(call, problem), None
-        self.log("submit_answer", output.model_dump(), {"accepted": True})
-        return json.dumps({"accepted": True}), output
+            return self.reject(call, problem, source), None
+        result: dict = {"accepted": True}
+        if source:
+            result["source"] = source
+        self.log("submit_answer", output.model_dump(), result)
+        return json.dumps(result), output
 
     def guard(self, output: AgentOutput) -> list[Violation]:
         """Periksa draf dengan guard.py dan catat pelanggarannya, diterima atau tidak."""

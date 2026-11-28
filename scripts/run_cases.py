@@ -18,10 +18,10 @@ from pydantic import BaseModel, ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from tierone.agent import MAX_STEPS  # noqa: E402
+from tierone.agent import MAX_STEPS, TEXT_SOURCE  # noqa: E402
 from tierone.schema import AgentResult  # noqa: E402
 
-StepRow = tuple[int, str | None, Any, str | None, int]
+StepRow = tuple[int, str | None, Any, str | None, int, Any]
 
 
 class SubmittedAnswer(BaseModel):
@@ -39,7 +39,7 @@ def fetch_trace(complaint_id: int) -> tuple[list[StepRow], tuple | None]:
 
     with get_conn() as conn:
         steps = conn.execute(
-            "SELECT step_no, tool, tool_input, error, latency_ms FROM agent_steps"
+            "SELECT step_no, tool, tool_input, error, latency_ms, tool_output FROM agent_steps"
             " WHERE complaint_id = %s ORDER BY step_no",
             (complaint_id,),
         ).fetchall()
@@ -60,15 +60,22 @@ def submitted_answer(tool_input: Any) -> SubmittedAnswer:
     return SubmittedAnswer.model_validate(tool_input or {})
 
 
+def marker(value: Any) -> str | None:
+    """Nilai source pada tool_input atau tool_output, bila ada."""
+    return value.get("source") if isinstance(value, dict) else None
+
+
 def format_attempts(steps: list[StepRow]) -> list[str]:
     """Baris laporan untuk setiap percobaan submit_answer dan error langkah lain."""
     lines: list[str] = []
     attempt = 0
-    for step_no, tool, tool_input, error, _ in steps:
+    for step_no, tool, tool_input, error, _, tool_output in steps:
         if tool == "submit_answer":
             attempt += 1
             data = submitted_answer(tool_input)
             verdict = "DITOLAK" if error else "DITERIMA"
+            if TEXT_SOURCE in (marker(tool_input), marker(tool_output)):
+                verdict += " (jawaban dari teks)"
             lines.append(
                 f"  percobaan {attempt} (langkah audit {step_no}) {verdict}: "
                 f"decision={data.decision} category={data.category}"

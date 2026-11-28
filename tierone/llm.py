@@ -9,6 +9,12 @@ from typing import Any
 
 from tierone.config import Settings
 
+# tool_choice "auto", bukan "required". Pada perbandingan 6 run per setelan
+# (gpt-oss-20b, Groq), "required" menghasilkan 3 error 400 di 2 run, "auto" nol.
+# Balasan teks tanpa tool call ditangani loop agent: dibaca sebagai jawaban
+# bila lolos skema, selain itu dibalas NUDGE_SUBMIT. Lihat README.
+TOOL_CHOICE = "auto"
+
 # Pesan error 400 Groq bila model membalas teks padahal tool_choice="required".
 NO_TOOL_CALL_MARKER = "did not call a tool"
 
@@ -52,7 +58,7 @@ class LLMReply:
 
 
 class OpenAICompatibleLLM:
-    """Panggil chat completions dengan tool wajib dipakai di setiap giliran."""
+    """Panggil chat completions dengan daftar tool; model boleh membalas teks."""
 
     def __init__(self, settings: Settings) -> None:
         from openai import OpenAI
@@ -70,7 +76,7 @@ class OpenAICompatibleLLM:
                 model=self.model,
                 messages=messages,
                 tools=tools,
-                tool_choice="required",
+                tool_choice=TOOL_CHOICE,
                 temperature=0,
             )
         except BadRequestError as exc:

@@ -424,3 +424,60 @@ def test_clean_run_saves_empty_guard_flags() -> None:
     run_agent("force close", deps)
 
     assert deps.store.guard_flags == [[]]
+
+
+def text_reply(content: str) -> LLMReply:
+    return LLMReply(content=content, tool_calls=[], tokens_in=100, tokens_out=20, latency_ms=5)
+
+
+def test_text_answer_passing_schema_is_judged_like_submit_answer() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        text_reply(json.dumps(answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    assert result.status == "done"
+    assert result.llm_steps == 2
+    accepted = [s for s in deps.store.steps if s["tool"] == "submit_answer"]
+    assert accepted[-1]["output"] == {"accepted": True, "source": "text"}
+
+
+def test_text_answer_violating_guard_is_rejected_as_user_message() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    bad = answer("aplikasi_error", "handle", refs, draft_reply="Kami akan segera memprosesnya.")
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        text_reply(json.dumps(bad)),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    rejected = [s for s in deps.store.steps if s["tool"] == "submit_answer" and s["error"]]
+    assert rejected[0]["input"]["source"] == "text"
+    assert rejected[0]["error"].startswith("[larangan draf PRD 7.3]")
+    last = llm.calls[2][0][-1]
+    assert last["role"] == "user" and "[larangan draf PRD 7.3]" in last["content"]
+    assert deps.store.guard_flags == [["1:janji_waktu:Kami akan segera"]]
+    assert result.status == "done"
+
+
+def test_text_reply_failing_schema_gets_nudge() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        text_reply("Saya akan menyusun jawaban sekarang."),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    assert llm.calls[2][0][-1] == {"role": "user", "content": NUDGE_SUBMIT}
+    assert deps.store.rejections() == []
+    assert result.status == "done"

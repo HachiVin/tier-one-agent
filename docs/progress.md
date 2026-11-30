@@ -1,6 +1,6 @@
 # Progress Tier One
 
-Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "triage docker".
+Catatan untuk sesi berikutnya. Diperbarui 2026-11-30, pada commit "fix progress".
 
 ## Status per hari (rencana PRD)
 
@@ -10,12 +10,12 @@ Catatan untuk sesi berikutnya. Diperbarui 2026-11-28, pada commit "triage docker
 | 2 | Ingest SOP ke pgvector, `search_sop` jalan dan teruji | Selesai. 30 pasal, 4 bertanda `internal_only`, model `intfloat/multilingual-e5-small` |
 | 3 | Loop agent, tiga tool, keluaran terstruktur | Selesai. Diuji manual, belum dengan set uji |
 | 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Selesai. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 mengisi `actions.guard_flags`. `POST /handle` teruji dari container dan Windows. Workflow n8n "Tier One - Keluhan Masuk" (form → `/handle` → Switch → Telegram) teruji untuk jalur Draf, Eskalasi, dan Layanan tidak tersedia. **Jalur Gagal belum diuji dengan kegagalan sungguhan** (lihat masalah terbuka #6) |
-| 5 | Eval harness, jalankan, catat angkanya | Belum. `scripts/run_eval.py` dan `data/eval/` masih kosong. Ambang 0,84 belum dikalibrasi |
-| 6 | README, rekaman demo, rapikan | Belum. README berisi keputusan desain (embedding, tool_choice) |
+| 5 | Eval harness, jalankan, catat angkanya | Sebagian. Eval offline selesai pada ambang 0,80, dikalibrasi di set dev 248 ulasan (`docs/eval/report.md`). Run agent 41/65, berhenti karena kuota harian Groq; dilanjutkan setelah kuota pulih |
+| 6 | README, rekaman demo, rapikan | Sebagian. README ditulis ulang dalam bahasa Inggris (commit `085a777`), bagian agent eval menunggu run selesai. Rekaman demo belum |
 | 7 | Cadangan | — |
 
-Langkah berikutnya: hari ke-5, eval harness (`scripts/run_eval.py`, `data/eval/`).
-Lihat dulu "Prasyarat eval" di bawah.
+Langkah berikutnya: lanjutkan run agent (`run_eval.py agent --confirm`, melanjutkan
+butir yang belum selesai), lalu `run_eval.py report` dan isi bagian agent eval di README.
 
 ## Prasyarat eval
 
@@ -34,15 +34,16 @@ Lihat dulu "Prasyarat eval" di bawah.
 
   Mengganti model tidak menghilangkan pola ini. Sudah diputuskan: kesalahan
   model, diterima sebagai keterbatasan (lihat #9 di bagian Ditutup).
-- **Irisan eval terpisah: keluhan di luar gaya ulasan.** Rencana, datanya belum
-  dibuat. Berisi keluhan yang ditulis seperti tiket layanan, bukan ulasan Play
+- **Irisan eval terpisah: keluhan di luar gaya ulasan.** Sudah dibuat: 20 butir
+  rancangan di `data/eval/negation_draft.jsonl` (irisan negasi); hasil offline 9/20
+  di `docs/eval/report.md`. Berisi keluhan yang ditulis seperti tiket layanan, bukan ulasan Play
   Store, termasuk keluhan a dan b di atas. Labelnya ditentukan dari SOP-00.2,
   bukan dari Triage. Hasilnya dilaporkan terpisah dari 150 keluhan uji utama,
   supaya over-eskalasi pada gaya bahasa yang tidak ada di data latih Triage
   terlihat dan tidak tercampur dengan angka utama.
-- Database kosong (complaints, actions, agent_steps); `sop_chunks` 30 pasal.
-- Rate limit Groq 8.000 TPM: `run_eval.py` butuh jeda atau retry dengan backoff
-  (masalah terbuka #4).
+- Database: `sop_chunks` 30 pasal; `complaints` berisi 200 riwayat (`source='riwayat'`,
+  dibaca `v_past_cases`) dan run eval (`source='eval'`, `external_id` `eval:<butir>:<n>`).
+- Rate limit Groq 8.000 TPM: sudah ditangani harness eval (masalah terbuka #4).
 
 ## Complaint Triage di Docker
 
@@ -182,7 +183,25 @@ lengkapnya di CLAUDE.md bagian Perintah.
 | `486aaf9` handle endpoint | `POST /handle` dengan `X-API-Key`, `failure` di `AgentResult`, `TriageUnavailableError`, `RateLimitedError` |
 | `6b3aa32` n8n workflow | Ekspor workflow n8n, zona waktu n8n Asia/Jakarta, README bagian Alur n8n |
 | `f3f10ce` n8n fixes | Ekspor ulang workflow (form tanpa "segera", escape HTML Telegram, node "Telegram Layanan Error"), pin `n8nio/n8n:2.48.7` |
-| triage docker | Catatan Triage IndoBERT di Docker (revisi terkunci), SOP-00.2 dilengkapi dari panduan anotasi, ingest ulang, keputusan masalah #9 |
+| `aea41b1` triage docker | Catatan Triage IndoBERT di Docker (revisi terkunci), SOP-00.2 dilengkapi dari panduan anotasi, ingest ulang, keputusan masalah #9 |
+| `9376dc2` eval snapshot | `reviews_398.jsonl`, `sample_150.jsonl`, `scripts/eval_data.py` |
+| `767f21c` eval lf | `.gitattributes` |
+| `bf6a220` eval triage paths | `triage_150.jsonl`, `agent_40.jsonl` |
+| `dba4725` fraud routing sop | SOP-00 penerusan ke Tim Fraud |
+| `1a237da` eval drafts | Rancangan irisan negasi dan 30 pertanyaan SOP |
+| `9804a1c` label files | `LABELING.md`, `agent_labels_draft.jsonl`, `scripts/check_labels.py` |
+| `96d4d85` label studio | Konfigurasi Label Studio, `scripts/labelstudio_eval.py`; export tidak di-commit |
+| `16ff9cc` fill labels | Label agent, negasi, dan pertanyaan SOP terisi |
+| `52f8270` eval set c | Set agent opsi C, `agent_labels_c_draft.jsonl`, `triage_negasi.jsonl` |
+| `1335235` fill labels c | Label set C terisi |
+| `52df865` history | `scripts/build_history.py` (200 riwayat), `v_past_cases` hanya `source = 'riwayat'` |
+| `6025836` run eval | `scripts/run_eval.py` dan modul eval (offline, harness, metrik, laporan), `max_retries` di `llm.py` |
+| `dc168b4` offline eval | Eval offline pertama (ambang 0,84) |
+| `877d00a` calibrate threshold | `run_eval.py calibrate` di set dev, `calibration_dev.json`, `.env.example` 0,80 |
+| `3ea1368` offline eval 080 | Eval offline resmi pada 0,80; hasil 0,84 disimpan sebagai `*_084` |
+| `32cfdb9` agent set 080 | Tiga butir tergantung pada 0,80 ke set agent (65 butir), bawaan `config.py` 0,80, `scripts/eval_status.sql` |
+| `085a777` readme | README untuk recruiter, bahasa Inggris |
+| `2c39b6a` fix progress | Nilai bawaan `config.py` di catatan keputusan 2026-11-30 |
 
 ## Format guard_flags
 
@@ -222,8 +241,11 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
    semuanya waktu tunggu Groq; satu panggilan LLM bisa 15–38 detik.
 4. **Rate limit Groq free tier: 8.000 tokens per minute**, baik untuk
    gpt-oss-20b maupun gpt-oss-120b. Satu langkah LLM meminta sekitar 3.000–4.000
-   token, jadi dua run berturut-turut sudah bisa kena 429. Eval 150 keluhan
-   butuh jeda atau retry dengan backoff di `run_eval.py`.
+   token, jadi dua run berturut-turut sudah bisa kena 429. Untuk eval sudah
+   ditangani `scripts/eval_harness.py`: `PacedLLM` menjeda ke 8.000 TPM dan
+   menunggu `Retry-After` pada 429 per menit; 429 kuota harian (200K token per
+   hari) menghentikan run dengan bersih, dan run berikutnya melanjutkan butir
+   yang belum selesai. `POST /handle` tetap tanpa jeda.
 5. **`find_similar_cases` belum pernah terpanggil** di run sungguhan. Instruksi
    memintanya saat `needs_review` bernilai true, tapi semua keluhan uji yang
    `needs_review: true` jatuh ke jalur kritis atau di luar cakupan.
@@ -317,8 +339,10 @@ latensi. Dipakai juga untuk demo.
 docker compose exec app python scripts/run_cases.py "keluhan satu" "keluhan dua"
 ```
 
-Setiap run menulis ke `complaints`, `agent_steps`, dan `actions`. Hapus run uji
-sebelum eval: `DELETE FROM complaints;` (cascade ke `actions` dan `agent_steps`).
+Setiap run menulis ke `complaints`, `agent_steps`, dan `actions` dengan `source`
+bawaan `'webhook'`. Hapus run uji saja: `DELETE FROM complaints WHERE source = 'webhook';`
+(cascade ke `actions` dan `agent_steps`). Jangan `DELETE FROM complaints;` tanpa
+saringan: itu ikut menghapus 200 riwayat (`'riwayat'`) dan run eval (`'eval'`).
 
 ## Catatan
 

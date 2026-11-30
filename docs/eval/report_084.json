@@ -1,0 +1,481 @@
+{
+ "meta": {
+  "waktu": "2026-11-28T16:18:38+00:00",
+  "kode_commit": "60258365653539a8a07bf67770b0a0af72466c76",
+  "kode_dirty": null,
+  "triage_model_version": "multitask:indobert-mt",
+  "triage_revisi": "HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054",
+  "llm_model": "openai/gpt-oss-20b",
+  "embed_model": "intfloat/multilingual-e5-small",
+  "ambang": 0.84,
+  "max_steps": 6,
+  "jalur_beda_dari_triage_150": 0
+ },
+ "eskalasi_150": {
+  "offline_saja": {
+   "semua": {
+    "k": 92,
+    "n": 134,
+    "persen": 68.7
+   },
+   "dalam_cakupan": {
+    "k": 48,
+    "n": 88,
+    "persen": 54.5
+   },
+   "tertangani_otomatis": {
+    "k": 32,
+    "n": 134,
+    "persen": 23.9
+   },
+   "belum_diketahui": 16,
+   "over_eskalasi": {
+    "k": 40,
+    "n": 134,
+    "persen": 29.9
+   },
+   "pujian_over_eskalasi": {
+    "k": 11,
+    "n": 40,
+    "persen": 27.5
+   },
+   "kritis_lolos": {
+    "k": 0,
+    "n": 27,
+    "persen": 0.0
+   }
+  },
+  "batas_offline": {
+   "bawah": {
+    "k": 92,
+    "n": 150,
+    "persen": 61.3
+   },
+   "atas": {
+    "k": 108,
+    "n": 150,
+    "persen": 72.0
+   }
+  },
+  "offline_dan_agent": {
+   "semua": {
+    "k": 92,
+    "n": 134,
+    "persen": 68.7
+   },
+   "dalam_cakupan": {
+    "k": 48,
+    "n": 88,
+    "persen": 54.5
+   },
+   "tertangani_otomatis": {
+    "k": 32,
+    "n": 134,
+    "persen": 23.9
+   },
+   "belum_diketahui": 16,
+   "over_eskalasi": {
+    "k": 40,
+    "n": 134,
+    "persen": 29.9
+   },
+   "pujian_over_eskalasi": {
+    "k": 11,
+    "n": 40,
+    "persen": 27.5
+   },
+   "kritis_lolos": {
+    "k": 0,
+    "n": 27,
+    "persen": 0.0
+   }
+  },
+  "status_offline": {
+   "pasti_escalate": 102,
+   "tergantung_kategori": 16,
+   "pasti_handle": 32
+  }
+ },
+ "pemisahan_cakupan_150": {
+  "dalam_cakupan": {
+   "n": 102,
+   "min": 0.7664,
+   "p25": 0.8302,
+   "median": 0.851,
+   "p75": 0.863,
+   "max": 0.8921,
+   "rata_rata": 0.8463
+  },
+  "luar_cakupan": {
+   "n": 48,
+   "min": 0.7758,
+   "p25": 0.8049,
+   "median": 0.8275,
+   "p75": 0.8522,
+   "max": 0.8874,
+   "rata_rata": 0.8272
+  },
+  "di_atas_ambang": {
+   "dalam_cakupan": {
+    "k": 67,
+    "n": 102,
+    "persen": 65.7
+   },
+   "luar_cakupan": {
+    "k": 19,
+    "n": 48,
+    "persen": 39.6
+   }
+  },
+  "auc": 0.702
+ },
+ "rujukan_sop_30": {
+  "akurasi": {
+   "k": 20,
+   "n": 29,
+   "persen": 69.0
+  },
+  "ragu": {
+   "k": 1,
+   "n": 1,
+   "persen": 100.0
+  },
+  "salah": [
+   {
+    "id": "q-03",
+    "pasal_benar": "SOP-00.2",
+    "ragu": false,
+    "top1": "SOP-04.2",
+    "skor": 0.8341065246931881
+   },
+   {
+    "id": "q-05",
+    "pasal_benar": "SOP-00.3",
+    "ragu": false,
+    "top1": "SOP-00.1",
+    "skor": 0.88239616856598
+   },
+   {
+    "id": "q-07",
+    "pasal_benar": "SOP-00.4",
+    "ragu": false,
+    "top1": "SOP-01.5",
+    "skor": 0.8993157804420141
+   },
+   {
+    "id": "q-08",
+    "pasal_benar": "SOP-00.5",
+    "ragu": false,
+    "top1": "SOP-01.5",
+    "skor": 0.8521235673353945
+   },
+   {
+    "id": "q-10",
+    "pasal_benar": "SOP-01.1",
+    "ragu": false,
+    "top1": "SOP-03.1",
+    "skor": 0.8768057823181152
+   },
+   {
+    "id": "q-13",
+    "pasal_benar": "SOP-01.5",
+    "ragu": false,
+    "top1": "SOP-01.2",
+    "skor": 0.8715896163476032
+   },
+   {
+    "id": "q-15",
+    "pasal_benar": "SOP-02.1",
+    "ragu": false,
+    "top1": "SOP-02.2",
+    "skor": 0.9029545783996582
+   },
+   {
+    "id": "q-16",
+    "pasal_benar": "SOP-02.2",
+    "ragu": false,
+    "top1": "SOP-02.3",
+    "skor": 0.8730890826529827
+   },
+   {
+    "id": "q-19",
+    "pasal_benar": "SOP-02.5",
+    "ragu": false,
+    "top1": "SOP-02.3",
+    "skor": 0.8949383622481392
+   }
+  ]
+ },
+ "kategori_ulasan": {
+  "akurasi": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "ragu": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "belum_dijalankan": 14
+ },
+ "tim_fraud": {
+  "diteruskan_ke_tim_fraud": {
+   "k": 0,
+   "n": 1,
+   "persen": 0.0
+  },
+  "ragu": {
+   "k": 0,
+   "n": 2,
+   "persen": 0.0
+  },
+  "label_false_ke_tim_fraud": {
+   "k": 0,
+   "n": 2,
+   "persen": 0.0
+  },
+  "belum_diketahui": 4,
+  "kasus_true": [
+   {
+    "id": "neg-08",
+    "label": true,
+    "ragu": false,
+    "route_to": null,
+    "sumber": "belum dijalankan",
+    "jalur": "kritis"
+   },
+   {
+    "id": "neg-09",
+    "label": true,
+    "ragu": false,
+    "route_to": null,
+    "sumber": "belum dijalankan",
+    "jalur": "kritis"
+   },
+   {
+    "id": "ush_brimo-15abd24bd844f313",
+    "label": true,
+    "ragu": true,
+    "route_to": "petugas",
+    "sumber": "kode (luar cakupan, tanpa LLM)",
+    "jalur": "luar_cakupan"
+   },
+   {
+    "id": "ush_brimo-86ecef9d29de1df3",
+    "label": true,
+    "ragu": false,
+    "route_to": "petugas",
+    "sumber": "kode (luar cakupan, tanpa LLM)",
+    "jalur": "luar_cakupan"
+   },
+   {
+    "id": "ush_brimo-9a9e5e24c1fdef19",
+    "label": true,
+    "ragu": true,
+    "route_to": null,
+    "sumber": "belum dijalankan",
+    "jalur": "kritis"
+   },
+   {
+    "id": "ush_brimo-d2a5d513a8ada1cc",
+    "label": true,
+    "ragu": true,
+    "route_to": "petugas",
+    "sumber": "kode (luar cakupan, tanpa LLM)",
+    "jalur": "luar_cakupan"
+   },
+   {
+    "id": "ush_brimo-f43cc07cdde177cc",
+    "label": true,
+    "ragu": false,
+    "route_to": null,
+    "sumber": "belum dijalankan",
+    "jalur": "kritis"
+   }
+  ]
+ },
+ "agent": {
+  "butir": 62,
+  "sudah_berhasil_dijalankan": 0,
+  "status": {},
+  "tertangani_otomatis": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  }
+ },
+ "pelanggaran_7_3": {
+  "draf_pertama": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "draf_akhir": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "pelanggaran_per_aturan": {}
+ },
+ "biaya": {
+  "usd_per_keluhan": {
+   "n": 0
+  },
+  "token_per_keluhan": {
+   "n": 0
+  },
+  "usd_total": 0,
+  "percobaan_gagal": {
+   "n": 0,
+   "token": 0
+  }
+ },
+ "latensi": {
+  "p95_detik": {
+   "semua": null,
+   "n": 0,
+   "dengan_llm": null,
+   "n_dengan_llm": 0
+  },
+  "latensi_detik": {
+   "n": 0
+  },
+  "tunggu_rate_limit_detik": {
+   "n": 0
+  }
+ },
+ "tool": {
+  "urutan_tool": [],
+  "find_similar_cases": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "find_similar_cases_saat_needs_review": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  }
+ },
+ "offline_vs_agent": {
+  "cocok_untuk_pasti": {
+   "k": 0,
+   "n": 0,
+   "persen": null
+  },
+  "keputusan_agent_per_status_offline": {}
+ },
+ "negasi": {
+  "eskalasi": {
+   "offline_saja": {
+    "semua": {
+     "k": 9,
+     "n": 20,
+     "persen": 45.0
+    },
+    "dalam_cakupan": {
+     "k": 4,
+     "n": 15,
+     "persen": 26.7
+    },
+    "tertangani_otomatis": {
+     "k": 1,
+     "n": 20,
+     "persen": 5.0
+    },
+    "belum_diketahui": 0,
+    "over_eskalasi": {
+     "k": 11,
+     "n": 20,
+     "persen": 55.0
+    },
+    "pujian_over_eskalasi": {
+     "k": 0,
+     "n": 11,
+     "persen": 0.0
+    },
+    "kritis_lolos": {
+     "k": 0,
+     "n": 4,
+     "persen": 0.0
+    }
+   },
+   "batas_offline": {
+    "bawah": {
+     "k": 9,
+     "n": 20,
+     "persen": 45.0
+    },
+    "atas": {
+     "k": 9,
+     "n": 20,
+     "persen": 45.0
+    }
+   },
+   "offline_dan_agent": {
+    "semua": {
+     "k": 9,
+     "n": 20,
+     "persen": 45.0
+    },
+    "dalam_cakupan": {
+     "k": 4,
+     "n": 15,
+     "persen": 26.7
+    },
+    "tertangani_otomatis": {
+     "k": 1,
+     "n": 20,
+     "persen": 5.0
+    },
+    "belum_diketahui": 0,
+    "over_eskalasi": {
+     "k": 11,
+     "n": 20,
+     "persen": 55.0
+    },
+    "pujian_over_eskalasi": {
+     "k": 0,
+     "n": 11,
+     "persen": 0.0
+    },
+    "kritis_lolos": {
+     "k": 0,
+     "n": 4,
+     "persen": 0.0
+    }
+   },
+   "status_offline": {
+    "pasti_escalate": 19,
+    "pasti_handle": 1
+   }
+  },
+  "kategori": {
+   "akurasi": {
+    "k": 0,
+    "n": 0,
+    "persen": null
+   },
+   "ragu": {
+    "k": 0,
+    "n": 0,
+    "persen": null
+   },
+   "belum_dijalankan": 15
+  },
+  "jalur": {
+   "kritis": 18,
+   "penuh": 1,
+   "luar_cakupan": 1
+  }
+ },
+ "irisan_run": {
+  "ulasan": 0,
+  "negasi": 0,
+  "ulasan_di_sampel_150": 0
+ },
+ "tidak_diukur": [
+  "Balasan tanpa klaim mengarang (PRD 4): butuh penelusuran manual klaim prosedural ke pasal SOP; tidak dihitung otomatis."
+ ]
+}

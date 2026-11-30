@@ -101,6 +101,7 @@ def render(rep: dict) -> str:
              "Dibangkitkan oleh `scripts/run_eval.py report`; jangan disunting manual.", "",
              "| Info | Nilai |", "| --- | --- |"]
     lines += [f"| {k} | {v} |" for k, v in meta.items()]
+    lines += ["", "## Catatan keputusan", ""] + [f"- {x}" for x in rep["catatan_keputusan"]]
     lines += ["", "## Bagian offline (tanpa LLM)", ""] + offline_lines(rep) + [""]
     lines += agent_lines(rep)
     lines += ["", "## Tidak diukur", ""] + [f"- {x}" for x in rep["tidak_diukur"]]

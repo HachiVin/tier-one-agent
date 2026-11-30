@@ -206,3 +206,18 @@ def test_first_and_final_draft_violations_from_audit_trail() -> None:
     assert s["draf_pertama"] == {"k": 1, "n": 1, "persen": 100.0}
     assert s["draf_akhir"] == {"k": 0, "n": 1, "persen": 0.0}
 
+
+
+
+def test_report_carries_accepted_missed_critical_case() -> None:
+    import json
+    from pathlib import Path
+
+    from scripts.eval_markdown import render
+    from scripts.eval_report import DECISION_NOTES
+
+    path = Path(__file__).resolve().parent.parent / "docs" / "eval" / "report_084.json"
+    rep = json.loads(path.read_text(encoding="utf-8"))
+    rep["catatan_keputusan"] = list(DECISION_NOTES)
+
+    assert "ush_brimo-3399d1c63b748e75" in render(rep)

@@ -29,6 +29,14 @@ EVAL_DIR = ROOT / "data" / "eval"
 FRAUD_UNIT = "Tim Fraud"
 OUT_OF_SCOPE_ROUTE = "petugas"
 LABEL_FILES = ("agent_labels_draft.jsonl", "agent_labels_c_draft.jsonl")
+# Keputusan pengguna yang wajib tampil di setiap laporan.
+DECISION_NOTES = (
+    "Ambang PRD 7.2 = 0,80, dikalibrasi hanya di set dev 248 ulasan di luar sampel 150 "
+    "(docs/eval/calibration_dev.json); diputuskan pengguna 2026-11-30.",
+    "Diterima: satu keluhan kritis lolos di set dev (ush_brimo-3399d1c63b748e75, didaftarkan "
+    "asuransi tanpa persetujuan). Penyebabnya urgensi dari Triage, bukan ambang.",
+    "Target akurasi eskalasi 85% (PRD 4) tidak diubah; hasil dilaporkan apa adanya.",
+)
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -225,6 +233,7 @@ def build_report(offline: dict, items: list[dict], runs: list[dict], failed: lis
                    "jalur": dict(Counter(r["path"] for r in offline["negasi"]))},
         "irisan_run": {"ulasan": len(runs) - len(neg_runs), "negasi": len(neg_runs),
                        "ulasan_di_sampel_150": sum(r["id"] in sample_ids for r in runs)},
+        "catatan_keputusan": list(DECISION_NOTES),
         "tidak_diukur": ["Balasan tanpa klaim mengarang (PRD 4): butuh penelusuran manual "
                          "klaim prosedural ke pasal SOP; tidak dihitung otomatis."],
     }

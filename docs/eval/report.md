@@ -4,40 +4,46 @@ Dibangkitkan oleh `scripts/run_eval.py report`; jangan disunting manual.
 
 | Info | Nilai |
 | --- | --- |
-| waktu | 2026-11-28T16:18:38+00:00 |
-| kode_commit | 60258365653539a8a07bf67770b0a0af72466c76 |
+| waktu | 2026-11-30T00:56:02+00:00 |
+| kode_commit | 877d00abe7920885547913bad4be240ae35473fc |
 | kode_dirty | None |
 | triage_model_version | multitask:indobert-mt |
 | triage_revisi | HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054 |
 | llm_model | openai/gpt-oss-20b |
 | embed_model | intfloat/multilingual-e5-small |
-| ambang | 0.84 |
+| ambang | 0.8 |
 | max_steps | 6 |
 | jalur_beda_dari_triage_150 | 0 |
+
+## Catatan keputusan
+
+- Ambang PRD 7.2 = 0,80, dikalibrasi hanya di set dev 248 ulasan di luar sampel 150 (docs/eval/calibration_dev.json); diputuskan pengguna 2026-11-30.
+- Diterima: satu keluhan kritis lolos di set dev (ush_brimo-3399d1c63b748e75, didaftarkan asuransi tanpa persetujuan). Penyebabnya urgensi dari Triage, bukan ambang.
+- Target akurasi eskalasi 85% (PRD 4) tidak diubah; hasil dilaporkan apa adanya.
 
 ## Bagian offline (tanpa LLM)
 
 ### Eskalasi, 150 keluhan uji
 
-Status offline: {'pasti_escalate': 102, 'tergantung_kategori': 16, 'pasti_handle': 32}
+Status offline: {'pasti_escalate': 70, 'pasti_handle': 75, 'tergantung_kategori': 5}
 
 | Ukuran | Offline saja | Offline + agent |
 | --- | --- | --- |
-| Akurasi, semua | 92/134 (68.7%) | 92/134 (68.7%) |
-| Akurasi, dalam cakupan | 48/88 (54.5%) | 48/88 (54.5%) |
-| Tertangani otomatis | 32/134 (23.9%) | 32/134 (23.9%) |
-| Over-eskalasi | 40/134 (29.9%) | 40/134 (29.9%) |
-| Pujian di antara over-eskalasi | 11/40 (27.5%) | 11/40 (27.5%) |
+| Akurasi, semua | 122/145 (84.1%) | 122/145 (84.1%) |
+| Akurasi, dalam cakupan | 84/98 (85.7%) | 84/98 (85.7%) |
+| Tertangani otomatis | 75/145 (51.7%) | 75/145 (51.7%) |
+| Over-eskalasi | 14/145 (9.7%) | 14/145 (9.7%) |
+| Pujian di antara over-eskalasi | 4/14 (28.6%) | 4/14 (28.6%) |
 | Kritis yang lolos (handle) | 0/27 (0.0%) | 0/27 (0.0%) |
-| Belum diketahui (tergantung kategori) | 16 | 16 |
+| Belum diketahui (tergantung kategori) | 5 | 5 |
 
-Batas akurasi offline atas semua butir: bawah 92/150 (61.3%), atas 108/150 (72.0%).
+Batas akurasi offline atas semua butir: bawah 122/150 (81.3%), atas 127/150 (84.7%).
 
 ### Pemisahan dalam dan luar cakupan (skor pasal kategori teratas)
 
 - Dalam cakupan: n=102, min 0.7664, p25 0.8302, median 0.851, p75 0.863, maks 0.8921, rata-rata 0.8463
 - Luar cakupan: n=48, min 0.7758, p25 0.8049, median 0.8275, p75 0.8522, maks 0.8874, rata-rata 0.8272
-- Di atas ambang 0.84: dalam 67/102 (65.7%), luar 19/48 (39.6%)
+- Di atas ambang 0.8: dalam 98/102 (96.1%), luar 38/48 (79.2%)
 - AUC (peluang skor dalam cakupan > luar cakupan): 0.702
 
 ### Rujukan SOP, 30 pertanyaan (search_sop top-1)

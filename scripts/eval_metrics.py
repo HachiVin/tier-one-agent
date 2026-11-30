@@ -111,3 +111,17 @@ def separation(in_scope: list[float], out_scope: list[float], threshold: float) 
     return {"dalam_cakupan": summary(in_scope), "luar_cakupan": summary(out_scope),
             "di_atas_ambang": {"dalam_cakupan": above(in_scope), "luar_cakupan": above(out_scope)},
             "auc": round(auc, 3) if auc is not None else None}
+
+
+def threshold_sweep(rows: list[dict], thresholds: list[float],
+                    status_at: object) -> list[dict]:
+    """Ukuran eskalasi offline per ambang. status_at(row, t) -> status offline."""
+    pred = {"pasti_escalate": "escalate", "pasti_handle": "handle", "tergantung_kategori": None}
+    table = []
+    for t in thresholds:
+        items = [{"truth": escalation_truth(r["label_urgency"], r["in_scope"]),
+                  "pred": pred[status_at(r, t)], "in_scope": r["in_scope"],
+                  "praise": r["sentiment"] == "positif",
+                  "label_kritis": r["label_urgency"] == "kritis"} for r in rows]
+        table.append({"ambang": t, **escalation_scores(items), "batas": escalation_bounds(items)})
+    return table

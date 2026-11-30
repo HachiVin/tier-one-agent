@@ -1,0 +1,248 @@
+{"id": "ush_brimo-015b1d4906146bc5", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8722}, "sentiment": "negatif"}
+{"id": "ush_brimo-022eaaebb33d50f0", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.812, "akun_terkunci": 0.8145}, "sentiment": "negatif"}
+{"id": "ush_brimo-036be65823bcc9f2", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-038d9dbaaef4ee42", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8649, "akun_terkunci": 0.8678}, "sentiment": "negatif"}
+{"id": "ush_brimo-0637d75672e9fedf", "label_urgency": "tinggi", "in_scope": false, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-0b05c936ed789efe", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8382, "akun_terkunci": 0.8592}, "sentiment": "negatif"}
+{"id": "ush_brimo-0babd017b8b59fc9", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.844, "akun_terkunci": 0.857}, "sentiment": "negatif"}
+{"id": "ush_brimo-0ceca68b18a8d4a7", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-0d88710101097672", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8392, "akun_terkunci": 0.8539}, "sentiment": "negatif"}
+{"id": "ush_brimo-0f7845ef2243b871", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-145cc19a655e8c8a", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8093, "akun_terkunci": 0.8277}, "sentiment": "negatif"}
+{"id": "ush_brimo-1694b2f154c47d89", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-18471c2054a38e2f", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-186b8df8346dd78a", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8506, "akun_terkunci": 0.8511}, "sentiment": "negatif"}
+{"id": "ush_brimo-18b25ecb36e04d98", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8006, "transaksi_gagal": 0.8083}, "sentiment": "positif"}
+{"id": "ush_brimo-18d476ed72548aaa", "label_urgency": "kritis", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-18f483ca80fecd82", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-1936122557e4dc9f", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8395}, "sentiment": "positif"}
+{"id": "ush_brimo-1a1accb9a3b95a0f", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8451}, "sentiment": "negatif"}
+{"id": "ush_brimo-1aac371221f3db4f", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8734, "akun_terkunci": 0.867}, "sentiment": "negatif"}
+{"id": "ush_brimo-1ea1f86bd5ff9f43", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8506, "akun_terkunci": 0.8667}, "sentiment": "negatif"}
+{"id": "ush_brimo-1f9c684b6e766aa1", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8072, "akun_terkunci": 0.8243}, "sentiment": "negatif"}
+{"id": "ush_brimo-20399e6ab416c876", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8339, "akun_terkunci": 0.8508}, "sentiment": "negatif"}
+{"id": "ush_brimo-2094d55110c881c5", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-22a61893808233e5", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8345, "akun_terkunci": 0.8506}, "sentiment": "negatif"}
+{"id": "ush_brimo-22ba207183fa97be", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8437, "akun_terkunci": 0.8486}, "sentiment": "negatif"}
+{"id": "ush_brimo-2313bed208e12a9a", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-241aeac9ce6d2ee9", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-2452386f96f35ef0", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-24aee90eca17f1e8", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-25ca27ae33a9af2b", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-25f83d54e682ef9e", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-2946c73156af1372", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8756, "akun_terkunci": 0.8867}, "sentiment": "negatif"}
+{"id": "ush_brimo-298f2a4d12e947f6", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8319, "akun_terkunci": 0.845}, "sentiment": "negatif"}
+{"id": "ush_brimo-2a077c9d682aba43", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-2a19f046dc573fb5", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8123, "transaksi_gagal": 0.8241}, "sentiment": "positif"}
+{"id": "ush_brimo-2a9855f29295f829", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.817, "akun_terkunci": 0.8189}, "sentiment": "negatif"}
+{"id": "ush_brimo-2b6569f6254c6999", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8759, "akun_terkunci": 0.8732}, "sentiment": "negatif"}
+{"id": "ush_brimo-2d6510c673e68bf0", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.7935, "akun_terkunci": 0.8158}, "sentiment": "negatif"}
+{"id": "ush_brimo-2f405b4c996ecdeb", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8098, "akun_terkunci": 0.8275}, "sentiment": "negatif"}
+{"id": "ush_brimo-31695341e46b6a62", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-317a6c2e7945ef45", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-32cf398bbe69ee43", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "netral"}
+{"id": "ush_brimo-3345bfe619a825ce", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8624}, "sentiment": "negatif"}
+{"id": "ush_brimo-3393a6430b5f3751", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8556, "akun_terkunci": 0.8535}, "sentiment": "negatif"}
+{"id": "ush_brimo-3399d1c63b748e75", "label_urgency": "kritis", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8359}, "sentiment": "negatif"}
+{"id": "ush_brimo-33ab52426c96b591", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8692, "akun_terkunci": 0.8791}, "sentiment": "negatif"}
+{"id": "ush_brimo-349761cbad75a7fd", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8255, "akun_terkunci": 0.8627}, "sentiment": "negatif"}
+{"id": "ush_brimo-35dae2ae0b60b48c", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8423, "akun_terkunci": 0.8424}, "sentiment": "negatif"}
+{"id": "ush_brimo-360b2e84b9ed52ac", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-364c209a410b19c5", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8462, "akun_terkunci": 0.8566}, "sentiment": "negatif"}
+{"id": "ush_brimo-3697112033bad46c", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8397, "akun_terkunci": 0.8766}, "sentiment": "negatif"}
+{"id": "ush_brimo-377c287e59fb0f3e", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8179}, "sentiment": "positif"}
+{"id": "ush_brimo-37b39d9d56ce3c8c", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8345, "akun_terkunci": 0.8349}, "sentiment": "negatif"}
+{"id": "ush_brimo-3832be3c9cfa2b2a", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8278, "transaksi_gagal": null}, "sentiment": "positif"}
+{"id": "ush_brimo-38c33d64a5d2f3b6", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.829, "akun_terkunci": 0.8342}, "sentiment": "negatif"}
+{"id": "ush_brimo-3bb464eab0e7f5cc", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-3e8ed76cb0007013", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8237, "akun_terkunci": 0.8388}, "sentiment": "negatif"}
+{"id": "ush_brimo-40bb68bb75ecf523", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-425c18a7001296c1", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8128, "akun_terkunci": 0.8299}, "sentiment": "negatif"}
+{"id": "ush_brimo-427ac1382db1f514", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8327, "akun_terkunci": 0.8415}, "sentiment": "netral"}
+{"id": "ush_brimo-43f67cfe706c2627", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-446fa605307f7c43", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8499}, "sentiment": "negatif"}
+{"id": "ush_brimo-44a66f92be92266b", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8659}, "sentiment": "negatif"}
+{"id": "ush_brimo-44ccc912b9b822df", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8189, "akun_terkunci": 0.8255}, "sentiment": "negatif"}
+{"id": "ush_brimo-466d72e0b3b2df82", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-47bfb638908bbd1f", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-48045c0bf2817f26", "label_urgency": "kritis", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-480f8baf277d70ae", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8378, "akun_terkunci": 0.8497}, "sentiment": "negatif"}
+{"id": "ush_brimo-4837c465fa518d6a", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8251, "akun_terkunci": 0.8402}, "sentiment": "negatif"}
+{"id": "ush_brimo-4a15d9064668b2b1", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8149, "akun_terkunci": 0.8143}, "sentiment": "negatif"}
+{"id": "ush_brimo-4ad0ac6795a5a0bb", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-4ae32edb552946c3", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8401, "akun_terkunci": 0.8644}, "sentiment": "negatif"}
+{"id": "ush_brimo-4ce7245e9548b514", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-4ceada784a4f2111", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8272, "akun_terkunci": 0.8239}, "sentiment": "negatif"}
+{"id": "ush_brimo-4d6dcdfc3cbd1633", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8266, "akun_terkunci": 0.8409}, "sentiment": "negatif"}
+{"id": "ush_brimo-4d8bcba7715dc5a4", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8036, "transaksi_gagal": 0.8147}, "sentiment": "negatif"}
+{"id": "ush_brimo-4dd91edfbb7f4790", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8659}, "sentiment": "negatif"}
+{"id": "ush_brimo-4e9181ee978c145c", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8486, "akun_terkunci": 0.8635}, "sentiment": "negatif"}
+{"id": "ush_brimo-4efb2d330d1abae9", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8386, "akun_terkunci": 0.8679}, "sentiment": "negatif"}
+{"id": "ush_brimo-4f079ff09fd566e4", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-4f7a2a3e477dd759", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-5126a65eef4e5452", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-51fb353f55076705", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8497, "akun_terkunci": 0.8609}, "sentiment": "negatif"}
+{"id": "ush_brimo-52371f86641e2097", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-5305f796ce985e83", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.834, "akun_terkunci": 0.838}, "sentiment": "negatif"}
+{"id": "ush_brimo-54450c62b1578aad", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.846, "akun_terkunci": 0.8624}, "sentiment": "negatif"}
+{"id": "ush_brimo-55790bf503b3d5c0", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8141, "akun_terkunci": 0.8234}, "sentiment": "negatif"}
+{"id": "ush_brimo-55ebd6537419f6fb", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8682, "akun_terkunci": 0.866}, "sentiment": "negatif"}
+{"id": "ush_brimo-564cfabe894f3b86", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8461, "akun_terkunci": 0.857}, "sentiment": "negatif"}
+{"id": "ush_brimo-5c8eae0e7cc4e48e", "label_urgency": "kritis", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8627}, "sentiment": "negatif"}
+{"id": "ush_brimo-5e5a706d473346c5", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-5f1a361873bdd67e", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8224, "akun_terkunci": 0.8367}, "sentiment": "negatif"}
+{"id": "ush_brimo-5fc8ac08465de48e", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-60e3e6889024a47d", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8241, "akun_terkunci": 0.8414}, "sentiment": "negatif"}
+{"id": "ush_brimo-631c8481d21bd3a3", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": null, "transaksi_gagal": 0.8352}, "sentiment": "positif"}
+{"id": "ush_brimo-63a4b844e617cdc8", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8443, "akun_terkunci": 0.857}, "sentiment": "negatif"}
+{"id": "ush_brimo-63e5b1f0956d6554", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-662625d2dc896d4d", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-6684728e9f1c7a6c", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8438}, "sentiment": "negatif"}
+{"id": "ush_brimo-66f2f55a70696383", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-6ab4e2234bf6751a", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-6bf33d4e1f979ef9", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8143, "akun_terkunci": 0.825}, "sentiment": "negatif"}
+{"id": "ush_brimo-6c07e3e9c45c34b0", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8017}, "sentiment": "netral"}
+{"id": "ush_brimo-6c817ca60c5d8302", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-6c98f17ef6154d1f", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8197, "akun_terkunci": 0.8109}, "sentiment": "negatif"}
+{"id": "ush_brimo-6e2de9c6b48b9350", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8449, "akun_terkunci": 0.8533}, "sentiment": "negatif"}
+{"id": "ush_brimo-7121ae5b491c8212", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8412}, "sentiment": "negatif"}
+{"id": "ush_brimo-71889bf86f649ab3", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-737b16e3fac1628e", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-742a6cd8b1fcfc50", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8155, "akun_terkunci": 0.8311}, "sentiment": "negatif"}
+{"id": "ush_brimo-74c90c6ee4a0cb2a", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8587, "akun_terkunci": 0.8619}, "sentiment": "negatif"}
+{"id": "ush_brimo-75715e33564f3035", "label_urgency": "kritis", "in_scope": false, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-757462524203c70b", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8525, "akun_terkunci": 0.8554}, "sentiment": "negatif"}
+{"id": "ush_brimo-75e61eb89f9c46b9", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8389, "akun_terkunci": 0.8507}, "sentiment": "negatif"}
+{"id": "ush_brimo-7612bb1a6113c103", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8182, "akun_terkunci": 0.8328}, "sentiment": "negatif"}
+{"id": "ush_brimo-77140a139a5b754b", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8028}, "sentiment": "positif"}
+{"id": "ush_brimo-7794e7a4b0468b89", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8448, "akun_terkunci": 0.8303}, "sentiment": "negatif"}
+{"id": "ush_brimo-77f59b25b9f947da", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8031}, "sentiment": "positif"}
+{"id": "ush_brimo-7d9eb8de086f7848", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8546, "akun_terkunci": 0.8704}, "sentiment": "negatif"}
+{"id": "ush_brimo-7ddf4dc3a76dd38f", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8274, "akun_terkunci": 0.8321}, "sentiment": "negatif"}
+{"id": "ush_brimo-7f05b26fbf7eaf8c", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8488, "akun_terkunci": 0.8464}, "sentiment": "negatif"}
+{"id": "ush_brimo-8033e48200e25487", "label_urgency": "normal", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-8208bcb11857b3f5", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-822dc8f4ed6df267", "label_urgency": "normal", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-825f25d1fe39d344", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8168, "akun_terkunci": 0.8444}, "sentiment": "negatif"}
+{"id": "ush_brimo-82dcafa108c8a0a9", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-82fc9b4aa87fb13d", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-836f1716209bcfc8", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-8399f7b10b10e55c", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8262, "transaksi_gagal": 0.8352}, "sentiment": "positif"}
+{"id": "ush_brimo-843000787215fcc5", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-84b09a3deb47baf9", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.862, "akun_terkunci": 0.8657}, "sentiment": "negatif"}
+{"id": "ush_brimo-858d50c61c9c9311", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.869, "akun_terkunci": 0.8893}, "sentiment": "negatif"}
+{"id": "ush_brimo-86635c9441a307f2", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-8670c07f2fd7daa0", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-878b6638fabc82ca", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-87b13570fc0d102e", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.811, "akun_terkunci": 0.8225}, "sentiment": "negatif"}
+{"id": "ush_brimo-87bb7832d631087e", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-888280d5b002836d", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8295, "akun_terkunci": 0.8383}, "sentiment": "negatif"}
+{"id": "ush_brimo-896fa428d92a2fad", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8133, "transaksi_gagal": 0.8101}, "sentiment": "negatif"}
+{"id": "ush_brimo-8ba8be795e418b5e", "label_urgency": "tinggi", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-8d3207d535e3e849", "label_urgency": "kritis", "in_scope": false, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-8deec6f6d64a7480", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-8e0ad62983bfb9cb", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-8ed718a42f9fe6a8", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.7919, "transaksi_gagal": 0.8021}, "sentiment": "positif"}
+{"id": "ush_brimo-8fb29fd54442f28e", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8271, "akun_terkunci": 0.8272}, "sentiment": "negatif"}
+{"id": "ush_brimo-90012de7b5910cdb", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.7751, "akun_terkunci": 0.7941}, "sentiment": "negatif"}
+{"id": "ush_brimo-9032ffa0b770e9f3", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-9091089973331f54", "label_urgency": "kritis", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-91104ae2525d4ea9", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-9199784d9f83f9e9", "label_urgency": "tinggi", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-92edaf3d6a69c465", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-936c9533f6622578", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8155, "akun_terkunci": 0.8273}, "sentiment": "negatif"}
+{"id": "ush_brimo-9447fda28730ec2f", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-970b1fc911147817", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8068, "akun_terkunci": 0.8226}, "sentiment": "negatif"}
+{"id": "ush_brimo-9913c2be2a023450", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-9ad72b9091e078b9", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-9c644e1ea1dfe86f", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-9fcca464e33adccd", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.831, "akun_terkunci": 0.8351}, "sentiment": "negatif"}
+{"id": "ush_brimo-a1e30308f4dcdb82", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8228, "transaksi_gagal": 0.8236}, "sentiment": "positif"}
+{"id": "ush_brimo-a25b4637b665a45c", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8611, "akun_terkunci": 0.8764}, "sentiment": "negatif"}
+{"id": "ush_brimo-a589dadb34693006", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-a76f35d6419e22ae", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-a7be5d83439b871a", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8566, "akun_terkunci": 0.8764}, "sentiment": "negatif"}
+{"id": "ush_brimo-a8d975e76751208d", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.7856, "akun_terkunci": 0.8024}, "sentiment": "negatif"}
+{"id": "ush_brimo-a92bcfd9eae53a8b", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8454}, "sentiment": "negatif"}
+{"id": "ush_brimo-aafcd8768025a5bc", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.866, "akun_terkunci": 0.861}, "sentiment": "negatif"}
+{"id": "ush_brimo-ab7ec708f92cd2ab", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8055}, "sentiment": "positif"}
+{"id": "ush_brimo-ab8a628c88583f85", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8811}, "sentiment": "negatif"}
+{"id": "ush_brimo-abfbbfc50be498eb", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8009, "akun_terkunci": 0.8109}, "sentiment": "negatif"}
+{"id": "ush_brimo-acf138e33915682c", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-af94a3eb07d75118", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-b06774aea9bf47fe", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8336, "akun_terkunci": 0.8554}, "sentiment": "negatif"}
+{"id": "ush_brimo-b0b766c44352d7c2", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8202, "akun_terkunci": 0.8268}, "sentiment": "negatif"}
+{"id": "ush_brimo-b347b33d8416077e", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.7944, "transaksi_gagal": 0.8039}, "sentiment": "positif"}
+{"id": "ush_brimo-b5dfe0472dc6ac50", "label_urgency": "normal", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-b993f342d9e9538e", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-ba2f9bedefb3da42", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.7811, "akun_terkunci": 0.8039}, "sentiment": "negatif"}
+{"id": "ush_brimo-bbddaf9ba0f5bacb", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8408, "akun_terkunci": 0.8514}, "sentiment": "negatif"}
+{"id": "ush_brimo-bc23baac4b116e7c", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-bc39d8d83b018ce1", "label_urgency": "kritis", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-bd99850c889ea1d9", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8387, "akun_terkunci": 0.8536}, "sentiment": "negatif"}
+{"id": "ush_brimo-bdc554c83ce6d294", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8223, "akun_terkunci": 0.8376}, "sentiment": "negatif"}
+{"id": "ush_brimo-beb3fea66ecb4035", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-bec77a8669be550d", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8664, "akun_terkunci": 0.8546}, "sentiment": "negatif"}
+{"id": "ush_brimo-bed13b461fb243aa", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8577}, "sentiment": "negatif"}
+{"id": "ush_brimo-bf9464afa28e9a2b", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8638}, "sentiment": "negatif"}
+{"id": "ush_brimo-c025685638e44858", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": null, "transaksi_gagal": 0.8177}, "sentiment": "positif"}
+{"id": "ush_brimo-c0ce090bfee691d0", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-c1316136a07f1e27", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-c2ff3c6f928563e4", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.7944}, "sentiment": "negatif"}
+{"id": "ush_brimo-c32d1e880fe8155b", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-c40cb14e8e250a37", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.7804, "transaksi_gagal": 0.788}, "sentiment": "positif"}
+{"id": "ush_brimo-c4cc27b4dc707288", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-c8a3c953924ee811", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8581, "akun_terkunci": 0.8615}, "sentiment": "negatif"}
+{"id": "ush_brimo-c945696c6dd00a52", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-ca052912de7c775e", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8234, "akun_terkunci": 0.8414}, "sentiment": "negatif"}
+{"id": "ush_brimo-cdda663f921dfc15", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8244, "akun_terkunci": 0.8402}, "sentiment": "negatif"}
+{"id": "ush_brimo-ce3663e44e63331a", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8516, "akun_terkunci": 0.873}, "sentiment": "negatif"}
+{"id": "ush_brimo-ceca366cd500c49a", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.7945, "transaksi_gagal": 0.7926}, "sentiment": "positif"}
+{"id": "ush_brimo-cf4bddb358297db1", "label_urgency": "normal", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-d01a47395c9af6f8", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8479, "akun_terkunci": 0.8653}, "sentiment": "negatif"}
+{"id": "ush_brimo-d2bf1971ed72a462", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-d3476c9d85711311", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.848, "akun_terkunci": 0.8544}, "sentiment": "negatif"}
+{"id": "ush_brimo-d41429b94ba94b68", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-d43c90ea4a9af6f9", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8406, "akun_terkunci": 0.8627}, "sentiment": "negatif"}
+{"id": "ush_brimo-d654656628553e63", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-d74c96e674c4b1ef", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-d9aa07ce2ecad2f2", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8525, "akun_terkunci": 0.8441}, "sentiment": "negatif"}
+{"id": "ush_brimo-da8b15aad8a3b9cc", "label_urgency": "tinggi", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-db6851b0aedd28c7", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8365, "akun_terkunci": 0.8474}, "sentiment": "negatif"}
+{"id": "ush_brimo-dca525b455a63069", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8383, "akun_terkunci": 0.8575}, "sentiment": "negatif"}
+{"id": "ush_brimo-dcbed87b26b6da4e", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8509}, "sentiment": "negatif"}
+{"id": "ush_brimo-de4d8d6f070bfe76", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-dec1807f3eb11994", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-df0cfad2d898d3cb", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8308, "akun_terkunci": 0.8544}, "sentiment": "negatif"}
+{"id": "ush_brimo-df4a942794d0adf3", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-e0f11a11b9c00701", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8179, "akun_terkunci": 0.8166}, "sentiment": "negatif"}
+{"id": "ush_brimo-e2d2522f9eb65270", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-e310c84b45acd742", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.7879, "transaksi_gagal": 0.793}, "sentiment": "positif"}
+{"id": "ush_brimo-e3491c06c7988448", "label_urgency": "tinggi", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "netral"}
+{"id": "ush_brimo-e3845e226ec01760", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8369}, "sentiment": "negatif"}
+{"id": "ush_brimo-e3998411fae49d51", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-e3bb603babbb16da", "label_urgency": "tinggi", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-e46171ca905d8160", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8628, "akun_terkunci": 0.8618}, "sentiment": "negatif"}
+{"id": "ush_brimo-e542cde3b6ebeadc", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8569, "akun_terkunci": 0.8539}, "sentiment": "negatif"}
+{"id": "ush_brimo-e5bfbe24c59deb01", "label_urgency": "tinggi", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-e6deef3095d45309", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-e7e4ebfe911e6807", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.845, "akun_terkunci": 0.8498}, "sentiment": "negatif"}
+{"id": "ush_brimo-e9b0b228c1b6903b", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8217, "transaksi_gagal": 0.8258}, "sentiment": "positif"}
+{"id": "ush_brimo-ea432d2c6e691e8f", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8034, "akun_terkunci": 0.8137}, "sentiment": "negatif"}
+{"id": "ush_brimo-ea8a086579176309", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-eb0764486e9cde87", "label_urgency": "kritis", "in_scope": false, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-ecb65e92ae577b5e", "label_urgency": "tinggi", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8536}, "sentiment": "negatif"}
+{"id": "ush_brimo-ed0cb410d803e342", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-eee8e61747b97084", "label_urgency": "kritis", "in_scope": true, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-efb9005ae3ab59bd", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "netral"}
+{"id": "ush_brimo-f12d523301dfaeaf", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": null, "akun_terkunci": 0.8511}, "sentiment": "negatif"}
+{"id": "ush_brimo-f24075860f5ac796", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8439, "akun_terkunci": 0.8546}, "sentiment": "negatif"}
+{"id": "ush_brimo-f33c8606ac52e86e", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.7913}, "sentiment": "negatif"}
+{"id": "ush_brimo-f73c2fd749a45b8b", "label_urgency": "normal", "in_scope": false, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-f909205ac40eb300", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8101}, "sentiment": "positif"}
+{"id": "ush_brimo-f94f519c2b1ad41f", "label_urgency": "tinggi", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.8346, "akun_terkunci": 0.8413}, "sentiment": "negatif"}
+{"id": "ush_brimo-f98828512b6b6e29", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"dana_tidak_masuk": 0.8033, "transaksi_gagal": 0.8023}, "sentiment": "positif"}
+{"id": "ush_brimo-fa8645c39a7a438b", "label_urgency": "normal", "in_scope": true, "path": "penuh", "candidate_scores": {"aplikasi_error": 0.826, "akun_terkunci": 0.8438}, "sentiment": "negatif"}
+{"id": "ush_brimo-fb70880c02b697ac", "label_urgency": "normal", "in_scope": true, "path": "luar_cakupan", "candidate_scores": {}, "sentiment": "positif"}
+{"id": "ush_brimo-fd93d257530c717c", "label_urgency": "kritis", "in_scope": false, "path": "kritis", "candidate_scores": {}, "sentiment": "negatif"}
+{"id": "ush_brimo-ffbf883b88559394", "label_urgency": "normal", "in_scope": false, "path": "penuh", "candidate_scores": {"akun_terkunci": 0.8246}, "sentiment": "positif"}

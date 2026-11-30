@@ -33,3 +33,29 @@ def test_offline_row_path_prediction_and_scope_score() -> None:
     assert path_of({**cls, "candidate_types": []}) == "luar_cakupan"
     assert (row["path"], row["offline"], row["pred"]) == ("penuh", "pasti_handle", "handle")
     assert (row["skor_pasal_teratas"], row["pasal_teratas"]) == (0.9, "SOP-a")
+
+
+def test_calibration_resumes_saved_rows_and_sweeps_thresholds() -> None:
+    from scripts.eval_metrics import threshold_sweep
+    from scripts.eval_offline import calibrate_items, status_at
+
+    cls = {"aspect": "x", "urgency": "tinggi", "sentiment": "netral", "needs_review": False,
+           "candidate_types": ["a"]}
+    items = [{"id": i, "text": "t", "truth_urgency": "normal", "in_scope": True}
+             for i in ("x", "y")]
+    saved: list[dict] = []
+    classified: list[str] = []
+
+    def classify(text: str) -> dict:
+        classified.append(text)
+        return cls
+
+    done = {"x": {"id": "x", "label_urgency": "normal", "in_scope": True, "path": "penuh",
+                  "candidate_scores": {"a": 0.80}, "sentiment": "netral"}}
+    rows = calibrate_items(items, classify, fake_search({"a": 0.85}), done, saved.append,
+                           sleep=lambda s: None)
+
+    assert len(classified) == 1 and [r["id"] for r in saved] == ["y"]
+    table = threshold_sweep(rows, [0.79, 0.84, 0.86], status_at)
+    assert [t["tertangani_otomatis"]["k"] for t in table] == [2, 1, 0]
+    assert [t["semua"]["k"] for t in table] == [2, 1, 0]

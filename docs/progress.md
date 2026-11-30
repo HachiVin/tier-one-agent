@@ -232,6 +232,16 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
    Sejak `tool_choice="auto"` belum ada run yang mencapai batas langkah. Kegagalan
    layanan (401, 429, 502, 503, 500) masuk jalur Layanan tidak tersedia, bukan Gagal.
 
+### Keterbatasan yang dicatat, belum diperbaiki (2026-11-28)
+
+7. **Rujukan SOP 20/29 (69%), di bawah target 80%** (`docs/eval/report.md`,
+   search_sop top-1). Polanya: pasal bertetangga tertukar (.1/.2, .2/.3), dan
+   pertanyaan tentang ketentuan umum SOP-00 kalah dari pasal kategori.
+8. **7 keluhan di sampel 150 menurut Triage di luar cakupan, padahal menurut
+   aspek dataset dalam cakupan.** Agent mengeskalasinya ke petugas tanpa LLM.
+9. **Riwayat kasus tidak pernah memakai Tim Fraud.** Unit riwayat diturunkan
+   dari aspek dataset, bukan dari isi ulasan (`scripts/build_history.py`).
+
 ### Ditutup
 
 - ~~7. `parse_mode: HTML` dengan teks keluhan apa adanya~~. Terbukti: `<` dan `&`
@@ -265,6 +275,21 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
     Urgensi tetap fakta masukan (PRD 6).
   - Eval hari ke-5 memakai irisan terpisah untuk keluhan di luar gaya ulasan
     (lihat Prasyarat eval).
+
+## Keputusan 2026-11-30: ambang PRD 7.2 = 0,80
+
+- **Dikalibrasi hanya di set dev**: 248 ulasan berlabel di luar sampel 150
+  (`run_eval.py calibrate`, `docs/eval/calibration_dev.json`). Sampel 150 tidak
+  dilihat saat memilih. Pada 0,80 di dev: akurasi eskalasi 187/233 (80,3%),
+  dalam cakupan 134/159 (84,3%), tertangani otomatis 124/233 (53,2%), kritis
+  lolos 1/44, tergantung kategori 15.
+- **Satu kasus kritis lolos diterima: `ush_brimo-3399d1c63b748e75`** (didaftarkan asuransi
+  tanpa persetujuan). Penyebabnya urgensi dari Triage (bukan kritis), bukan
+  ambang; pada ambang ≤0,83 keluhan ini ditangani otomatis. Wajib tercatat di
+  laporan eval.
+- **Target 85% tidak diubah.** Hasil dilaporkan apa adanya.
+- Ambang diubah lewat `.env` oleh pengguna; `.env.example` ikut 0,80. Nilai bawaan
+  `DEFAULT_SOP_SIMILARITY_THRESHOLD` di `tierone/config.py` masih 0,84 (tidak diubah).
 
 ## Keputusan 2026-11-28
 

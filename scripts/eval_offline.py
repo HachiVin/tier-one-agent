@@ -123,3 +123,52 @@ def question_rows(search: Search) -> list[dict]:
         rows.append({"id": q["id"], "pasal_benar": q["pasal_benar"], "ragu": q.get("ragu", False),
                      "top1": top["section"], "skor": top["similarity"]})
     return rows
+
+
+# --- kalibrasi ambang PRD 7.2 di set dev -------------------------------------
+
+def dev_items() -> list[dict]:
+    """Set dev: 248 ulasan berlabel di luar sample_150. Dipakai hanya untuk kalibrasi ambang."""
+    sample_ids = {r["id"] for r in read_jsonl(EVAL_DIR / "sample_150.jsonl")}
+    return [{"id": r["id"], "text": r["text"], "truth_urgency": r["urgency"],
+             "in_scope": bool(ASPECT_TO_TYPES.get(r["aspect"]))}
+            for r in read_jsonl(EVAL_DIR / "reviews_398.jsonl") if r["id"] not in sample_ids]
+
+
+def calibration_row(item: dict, classification: dict, search: Search) -> dict:
+    """Jalur dan skor pasal kategori teratas per kandidat; ambang diterapkan belakangan."""
+    path = path_of(classification)
+    scores = {}
+    if path == "penuh":
+        for ctype in classification["candidate_types"]:
+            values = category_scores(search(item["text"], complaint_type=ctype))
+            scores[ctype] = round(max(values), 4) if values else None
+    return {"id": item["id"], "label_urgency": item["truth_urgency"], "in_scope": item["in_scope"],
+            "path": path, "candidate_scores": scores, "sentiment": classification["sentiment"]}
+
+
+def status_at(row: dict, threshold: float) -> str:
+    """Status offline satu baris kalibrasi pada ambang t; aturan sama dengan offline_status."""
+    if row["path"] != "penuh":
+        return "pasti_escalate"
+    above = [s is not None and s >= threshold for s in row["candidate_scores"].values()]
+    if all(above):
+        return "pasti_handle"
+    return "tergantung_kategori" if any(above) else "pasti_escalate"
+
+
+def calibrate_items(items: list[dict], classify: Callable[[str], dict], search: Search,
+                    done: dict[str, dict], save: Callable[[dict], None],
+                    sleep: Callable[[float], None] = time.sleep) -> list[dict]:
+    """Baris kalibrasi per item; item yang sudah ada di done tidak dihitung ulang.
+
+    Setiap baris baru langsung diserahkan ke save, supaya run yang terputus bisa dilanjutkan.
+    """
+    rows = []
+    for item in items:
+        if item["id"] not in done:
+            sleep(TRIAGE_PAUSE_S)
+            done[item["id"]] = calibration_row(item, classify(item["text"]), search)
+            save(done[item["id"]])
+        rows.append(done[item["id"]])
+    return rows

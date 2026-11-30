@@ -2,9 +2,11 @@
 
 Pemakaian (di dalam container, karena butuh model embedding dan database):
     docker compose exec app python scripts/run_eval.py offline
+    docker compose exec app python scripts/run_eval.py calibrate
     docker compose exec app python scripts/run_eval.py agent --confirm [--limit N]
     docker compose exec app python scripts/run_eval.py report
 
+calibrate Sapuan ambang PRD 7.2 di set dev (248 ulasan di luar sampel 150). Tanpa LLM.
 offline  Triage + cakupan + search_sop vs ambang untuk 150 keluhan uji dan irisan
          negasi, serta search_sop top-1 untuk 30 pertanyaan. Tanpa LLM.
 agent    Agent penuh atas agent_40.jsonl ditambah fdef19. Memanggil Groq, jadi wajib
@@ -103,6 +105,32 @@ def cmd_offline() -> None:
     write_json(OFFLINE_JSON, {"meta": meta, "sampel": sample, "negasi": negasi,
                               "pertanyaan": eval_offline.question_rows(search_sop)})
     print(f"offline -> {OFFLINE_JSON}")
+
+
+CALIBRATION_JSON = OUT_DIR / "calibration_dev.json"
+# Skor per ulasan dev, ditulis baris demi baris supaya calibrate bisa dilanjutkan.
+CALIBRATION_ROWS = OUT_DIR / "calibration_dev_rows.jsonl"
+SWEEP = [round(0.78 + 0.01 * i, 2) for i in range(11)]
+
+
+def cmd_calibrate() -> None:
+    """Sapuan ambang 0,78-0,88 di set dev (248 ulasan di luar sampel 150). Tanpa LLM."""
+    from scripts.eval_metrics import threshold_sweep
+    from tierone.tools import classify_complaint, search_sop
+
+    meta = run_meta()
+    done = {}
+    if CALIBRATION_ROWS.exists():
+        done = {r["id"]: r for r in eval_offline.read_jsonl(CALIBRATION_ROWS)}
+    print(f"skor dev tersimpan sebelumnya: {len(done)}")
+    rows = eval_offline.calibrate_items(eval_offline.dev_items(), classify_complaint, search_sop,
+                                        done, lambda row: append_jsonl(CALIBRATION_ROWS, row))
+    table = threshold_sweep(rows, SWEEP, eval_offline.status_at)
+    write_json(CALIBRATION_JSON, {"meta": meta, "set": "dev, reviews_398 di luar sample_150",
+                                  "tabel": table, "baris": rows})
+    for x in table:
+        print(x["ambang"], x["semua"], x["dalam_cakupan"], x["tertangani_otomatis"],
+              x["kritis_lolos"], x["belum_diketahui"])
 
 
 class PostgresEvalStore(PostgresAuditStore):
@@ -241,13 +269,15 @@ def cmd_report() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["offline", "agent", "report"])
+    parser.add_argument("command", choices=["offline", "calibrate", "agent", "report"])
     parser.add_argument("--confirm", action="store_true",
                         help="wajib untuk agent (memanggil LLM)")
     parser.add_argument("--limit", type=int, default=None, help="jumlah butir maksimum")
     args = parser.parse_args()
     if args.command == "offline":
         cmd_offline()
+    elif args.command == "calibrate":
+        cmd_calibrate()
     elif args.command == "agent":
         if not args.confirm:
             sys.exit("agent memanggil LLM; tambahkan --confirm bila sudah disetujui")

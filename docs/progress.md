@@ -289,7 +289,8 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
   laporan eval.
 - **Target 85% tidak diubah.** Hasil dilaporkan apa adanya.
 - Ambang diubah lewat `.env` oleh pengguna; `.env.example` ikut 0,80. Nilai bawaan
-  `DEFAULT_SOP_SIMILARITY_THRESHOLD` di `tierone/config.py` masih 0,84 (tidak diubah).
+  `DEFAULT_SOP_SIMILARITY_THRESHOLD` di `tierone/config.py` juga 0,80 (sejak commit
+  `32cfdb9`, dengan `tests/test_config.py`).
 
 ## Keputusan 2026-11-28
 

@@ -3,7 +3,14 @@
 An AI agent for first-line handling of bank customer complaints. It takes one
 complaint, classifies it through a separate service, finds the matching
 procedure in the SOP, drafts a reply, and decides whether the case can be
-handled automatically or must be escalated to a human.
+handled with a draft for staff review or must be escalated to a human.
+
+## At a glance
+
+- Escalation accuracy **84.1% (122/145)** on 150 test complaints, just under the 85% target.
+- **0/27** critical complaints let through without escalation.
+- **75/145** complaints get a draft reply prepared for staff review; the rest go to staff without a draft.
+- Similarity threshold **0.80**, calibrated on a separate 248-review dev set, not on the test sample.
 
 Full specification (Indonesian): `PRD.md`. Status and open issues:
 `docs/progress.md`.
@@ -21,20 +28,31 @@ writing from scratch. Nothing is ever sent to a customer automatically.
 ```mermaid
 flowchart TD
     A[n8n form / webhook] -->|POST /handle| B[Tier One, FastAPI]
-    B --> C[classify_complaint<br/>HTTP to Complaint Triage]
+    B --> C[classify_complaint<br/>HTTP to Complaint Triage<br/>always called first]
     C --> D{Triage result}
-    D -->|no supported type| E[Escalate, no LLM call]
-    D -->|urgency critical| F[Skip SOP search<br/>compose escalation]
-    D -->|needs_review| G[find_similar_cases<br/>PostgreSQL]
-    D -->|normal path| H[search_sop per candidate type<br/>pgvector]
-    G --> H
-    H --> I[submit_answer]
+    D -->|no supported type| E[Escalate to staff<br/>no LLM call]
+    D -->|urgency critical| F[Escalation forced<br/>no SOP search]
+    D -->|in scope, not critical| AG{Agent picks next tool}
+    AG -.->|unclear complaint| G[find_similar_cases<br/>PostgreSQL]
+    AG -.->|per candidate type| H[search_sop<br/>pgvector]
+    G -.-> AG
+    H -.-> AG
+    AG -.-> I[submit_answer]
     F --> I
-    I --> J{Code checks:<br/>escalation rule + draft guard}
+    I --> J{Final check:<br/>escalation rule + draft guard}
     J -->|rejected, reason returned| I
     J -->|accepted| K[(complaints, actions,<br/>agent_steps audit)]
+    E --> K
     K --> L[n8n sends result to Telegram]
+
+    classDef code fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef agent fill:#fef3c7,stroke:#b45309,color:#0f172a
+    class C,D,E,F,J code
+    class AG,G,H,I agent
 ```
+
+Blue boxes and solid arrows are enforced by code; amber boxes and dashed arrows
+are chosen by the agent (LLM) at runtime.
 
 - Four complaint types are in scope: funds not received, account locked, failed
   transaction, app error. Anything else is escalated without guessing.
@@ -48,8 +66,8 @@ flowchart TD
 **Stack:** Python 3.12, FastAPI, LangGraph, Groq (`openai/gpt-oss-20b`,
 OpenAI-compatible endpoint), PostgreSQL + pgvector,
 `intfloat/multilingual-e5-small` embeddings, n8n + Telegram, Docker Compose,
-pytest, ruff. Complaint Triage (IndoBERT multitask classifier, a separate
-project) is called over HTTP only.
+pytest, ruff. [Complaint Triage](https://github.com/HachiVin/Complaint-Triage-System)
+(IndoBERT multitask classifier, a separate project) is called over HTTP only.
 
 ## Key design decisions
 
@@ -59,7 +77,7 @@ project) is called over HTTP only.
   threshold. A model answer that breaks the rule is rejected and sent back with
   the reason. The model does what needs judgment: category, routing unit, draft.
 - **Routing is separate from escalation.** Every complaint gets a routing unit
-  (SOP matrix), including the ones handled automatically. Escalation means the
+  (SOP matrix), including the ones that get a draft. Escalation means the
   customer gets no automatic draft, not that the case is forwarded.
 - **Guard on every draft.** A pattern checker rejects drafts that contain a
   money amount, a resolution-time promise, or an admission of bank fault. These
@@ -90,7 +108,7 @@ one annotator's manual labels.
 | --- | --- | --- |
 | Escalation accuracy, all decided items | **122/145 (84.1%)**, misses target | > 85% |
 | Escalation accuracy, in-scope only | 84/98 (85.7%) | |
-| Handled automatically | 75/145 (51.7%) | reported alongside |
+| Handled (draft prepared for staff review) | 75/145 (51.7%) | reported alongside |
 | Over-escalation | 14/145 (9.7%); 4 of the 14 are praise reviews | |
 | Critical complaints let through | 0/27 | |
 | Undecided offline (depends on the LLM's category) | 5 | |
@@ -104,7 +122,7 @@ median 0.851 (n=102), out-of-scope median 0.8275 (n=48), AUC 0.702. At 0.80,
 the threshold alone separates them poorly.
 
 **SOP citation, 30 questions (search top-1):** **20/29 (69.0%)**, misses the
-> 80% target (1 more item marked uncertain, reported separately: 1/1). The
+> 80% target (1 uncertain item excluded). The
 errors are mostly neighbouring sections swapped (.1/.2, .2/.3) and general
 SOP-00 questions losing to category sections.
 
@@ -114,7 +132,7 @@ over-escalation 11/20. Triage marks 18/20 as critical, which forces
 escalation.
 
 **Dev set, at the chosen threshold** (`docs/eval/calibration_dev.json`, 248
-reviews): accuracy 187/233 (80.3%), handled automatically 124/233 (53.2%),
+reviews): accuracy 187/233 (80.3%), handled (draft prepared) 124/233 (53.2%),
 critical let through 1/44. That one case (`ush_brimo-3399d1c63b748e75`, a
 customer enrolled in insurance without consent) was accepted as a known miss:
 Triage did not mark it critical, so the threshold could not catch it.
@@ -141,9 +159,13 @@ Results will be added when it finishes; no interim numbers are reported.
   agent escalates them without an LLM call.
 - **Generated case history never routes to the Fraud team.** The 200 history
   cases derive their unit from the dataset aspect, not the review text.
-- **Groq free tier** (8K tokens/min, 200K tokens/day): latency is above the
-  15 s p95 target (single LLM calls take 15–38 s), and the agent eval spans
-  several days.
+- **Out-of-scope fraud complaints never reach the Fraud team.** When Triage
+  finds no supported type, code routes the complaint to general staff
+  ("petugas") without an LLM call, even if it describes an unrecognised
+  transaction. Example in the test sample: `ush_brimo-86ecef9d29de1df3`, an
+  auto-debit the customer never signed up for.
+- **Groq free tier** (8K tokens/min and a daily token quota): rate-limit waits
+  add latency, and the agent eval spans several days.
 - The SOP is fictional and self-written. Test complaints are public Play Store
   reviews, not real support tickets. Escalation ground truth comes from a
   single annotator.

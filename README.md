@@ -1,54 +1,213 @@
 # Tier One
 
-Agent penanganan lini pertama keluhan nasabah. Spesifikasi lengkap ada di `PRD.md`.
+An AI agent for first-line handling of bank customer complaints. It takes one
+complaint, classifies it through a separate service, finds the matching
+procedure in the SOP, drafts a reply, and decides whether the case can be
+handled automatically or must be escalated to a human.
 
-## Keputusan desain
+Full specification (Indonesian): `PRD.md`. Status and open issues:
+`docs/progress.md`.
 
-- Model embedding `intfloat/multilingual-e5-small` dipilih dari pengukuran 10 query berlabel: e5-small menempatkan pasal yang benar di posisi 1 pada 7/10 query, melawan 3/10 untuk `paraphrase-multilingual-MiniLM-L12-v2`. Skripnya di `scripts/compare_embed.py`.
-- `tool_choice` ke LLM adalah `"auto"`, bukan `"required"`. Dengan `"required"`, Groq sesekali menolak giliran dengan error 400 "Tool choice is required, but model did not call a tool", dan `failed_generation` di badan errornya kosong. Error ini muncul di langkah yang menuntut jawaban panjang: setelah pencarian SOP kedua atau setelah draf ditolak guard. Pada perbandingan dengan `openai/gpt-oss-20b` (keluhan akun terkunci dan aplikasi error, masing-masing 3 kali), 6 run `"required"` menghasilkan 3 error 400 di 2 run, sedangkan 6 run `"auto"` tanpa error. Dengan `"auto"`, model sesekali menulis jawabannya sebagai teks biasa. Teks itu divalidasi dengan skema `submit_answer`; bila lolos, ia diperlakukan persis seperti tool call (tetap melewati `check_answer` dan guard) dan dicatat di `agent_steps` dengan `source: "text"`. Bila tidak lolos, model dikirimi nudge. Sampel ini kecil (12 run), jadi keputusannya akan diverifikasi oleh eval.
+## Problem
 
-## Alur n8n
+A complaint classifier produces labels, not handling. After a review is tagged
+"critical", someone still has to open the SOP, pick the responsible team, write
+a reply, and log what was done. Tier One takes the step after classification:
+from label to action. A staff member reviews and approves drafts instead of
+writing from scratch. Nothing is ever sent to a customer automatically.
 
-n8n hanya menjadi pemicu dan pengirim (PRD 6); seluruh logika ada di Tier One.
-Workflow "Tier One - Keluhan Masuk" ada di `n8n/workflows/tier-one-keluhan.json`.
+## What the agent does
 
-Urutan node:
+```mermaid
+flowchart TD
+    A[n8n form / webhook] -->|POST /handle| B[Tier One, FastAPI]
+    B --> C[classify_complaint<br/>HTTP to Complaint Triage]
+    C --> D{Triage result}
+    D -->|no supported type| E[Escalate, no LLM call]
+    D -->|urgency critical| F[Skip SOP search<br/>compose escalation]
+    D -->|needs_review| G[find_similar_cases<br/>PostgreSQL]
+    D -->|normal path| H[search_sop per candidate type<br/>pgvector]
+    G --> H
+    H --> I[submit_answer]
+    F --> I
+    I --> J{Code checks:<br/>escalation rule + draft guard}
+    J -->|rejected, reason returned| I
+    J -->|accepted| K[(complaints, actions,<br/>agent_steps audit)]
+    K --> L[n8n sends result to Telegram]
+```
 
-1. **On form submission**: form dengan satu isian `Keluhan`
-2. **HTTP Request**: `POST http://app:8100/handle` dengan badan `{"text": ...}`,
-   header `X-API-Key` dari credential Header Auth, timeout 300 detik
-3. **Switch**: memilih jalur dari respons 200
-4. **Telegram**: satu node per jalur
+- Four complaint types are in scope: funds not received, account locked, failed
+  transaction, app error. Anything else is escalated without guessing.
+- The LLM picks the tool order at runtime (max 6 steps). When Triage returns
+  two candidate types, the agent searches the SOP for each and chooses using
+  the distinguishing rule in the SOP definitions.
+- Output is a fixed Pydantic structure: category, urgency, decision
+  (handle/escalate), routing unit, draft reply, reason, and cited SOP sections.
+- Every tool call is logged to `agent_steps` with tokens and latency.
 
-Empat jalur hasil:
+**Stack:** Python 3.12, FastAPI, LangGraph, Groq (`openai/gpt-oss-20b`,
+OpenAI-compatible endpoint), PostgreSQL + pgvector,
+`intfloat/multilingual-e5-small` embeddings, n8n + Telegram, Docker Compose,
+pytest, ruff. Complaint Triage (IndoBERT multitask classifier, a separate
+project) is called over HTTP only.
 
-| Jalur | Kondisi | Pesan Telegram |
+## Key design decisions
+
+- **Policy lives in code, not in the model.** The handle/escalate rule is
+  deterministic, so code enforces it: escalate if urgency is critical, or if no
+  category SOP section (general SOP-00 excluded) reaches the similarity
+  threshold. A model answer that breaks the rule is rejected and sent back with
+  the reason. The model does what needs judgment: category, routing unit, draft.
+- **Routing is separate from escalation.** Every complaint gets a routing unit
+  (SOP matrix), including the ones handled automatically. Escalation means the
+  customer gets no automatic draft, not that the case is forwarded.
+- **Guard on every draft.** A pattern checker rejects drafts that contain a
+  money amount, a resolution-time promise, or an admission of bank fault. These
+  are human decisions. Violations are counted as an eval metric.
+- **Context chosen by code.** The unit matrix, type definitions, and "what not
+  to say" sections are attached by section number, not retrieved by similarity.
+  The internal SLA section is excluded from search because it holds numbers
+  that must not reach customers.
+- **Threshold calibrated on a dev set.** The 0.80 threshold was chosen on 248
+  labelled reviews outside the 150-complaint test sample. The test sample was
+  not looked at while choosing, and the offline eval on it was run once at
+  0.80 and not re-tuned.
+- **Measured choices.** e5-small was picked over
+  paraphrase-multilingual-MiniLM by placing the correct SOP section first on
+  7/10 labelled queries vs 3/10. `tool_choice="auto"` replaced `"required"`
+  after `"required"` produced Groq 400 errors in 2 of 6 runs (0 of 6 with
+  `"auto"`). These are small samples.
+
+## Results: offline eval (official, threshold 0.80)
+
+Source: `docs/eval/report.md` (2026-11-30). Offline means the escalation rule is
+applied to the Triage output and SOP search, without the LLM. Ground truth is
+one annotator's manual labels.
+
+**Escalation, 150 test complaints**
+
+| Metric | Result | Target |
 | --- | --- | --- |
-| Draf | HTTP 200, `output.decision` = `handle` | draf balasan, kategori, urgensi, unit tujuan, rujukan SOP |
-| Eskalasi | HTTP 200, `output.decision` = `escalate` | kategori, urgensi, unit tujuan, alasan; tanpa draf |
-| Gagal | HTTP 200, `status` = `failed` (batas langkah tercapai) | keluhan perlu ditangani manual, beserta errornya |
-| Layanan tidak tersedia | HTTP selain 2xx (401, 429, 503, 502, 500), lewat output error HTTP Request | keluhan belum diproses agent, beserta detail error |
+| Escalation accuracy, all decided items | **122/145 (84.1%)**, misses target | > 85% |
+| Escalation accuracy, in-scope only | 84/98 (85.7%) | |
+| Handled automatically | 75/145 (51.7%) | reported alongside |
+| Over-escalation | 14/145 (9.7%); 4 of the 14 are praise reviews | |
+| Critical complaints let through | 0/27 | |
+| Undecided offline (depends on the LLM's category) | 5 | |
 
-### Mengimpor workflow
+Bounds over all 150, depending on how the 5 undecided items resolve: 122/150
+(81.3%) to 127/150 (84.7%).
 
-1. Jalankan `docker compose up -d`, lalu buka n8n di `http://localhost:5678`.
-2. Buat dua credential:
-   - **Telegram API**: token bot dari BotFather
-   - **Header Auth**: Name `X-API-Key`, Value sama dengan `HANDLE_API_KEY` di `.env`
-3. Impor workflow: menu Workflows → Import from File, pilih
-   `n8n/workflows/tier-one-keluhan.json`. Bisa juga lewat CLI:
+**In-scope vs out-of-scope separation** (top category-section score): in-scope
+median 0.851 (n=102), out-of-scope median 0.8275 (n=48), AUC 0.702. At 0.80,
+98/102 in-scope and 38/48 out-of-scope complaints are above the threshold, so
+the threshold alone separates them poorly.
+
+**SOP citation, 30 questions (search top-1):** **20/29 (69.0%)**, misses the
+> 80% target (1 more item marked uncertain, reported separately: 1/1). The
+errors are mostly neighbouring sections swapped (.1/.2, .2/.3) and general
+SOP-00 questions losing to category sections.
+
+**Negation slice, 20 hand-written complaints** (reported separately, e.g.
+"transfer rejected but balance not deducted"): accuracy 9/20 (45.0%),
+over-escalation 11/20. Triage marks 18/20 as critical, which forces
+escalation.
+
+**Dev set, at the chosen threshold** (`docs/eval/calibration_dev.json`, 248
+reviews): accuracy 187/233 (80.3%), handled automatically 124/233 (53.2%),
+critical let through 1/44. That one case (`ush_brimo-3399d1c63b748e75`, a
+customer enrolled in insurance without consent) was accepted as a known miss:
+Triage did not mark it critical, so the threshold could not catch it.
+
+## Agent eval: in progress (41/65)
+
+The full LLM run covers 65 complaints: 45 reviews (the sample items whose
+escalation depends on the LLM's category, plus the labelled category and
+Fraud-routing items) and the 20-item negation slice.
+It measures category accuracy, routing of unrecognised transactions to the
+Fraud team, guard violations on first and final drafts, cost per complaint, and
+p95 latency. The run is paced to the Groq free tier and resumes across days.
+Results will be added when it finishes; no interim numbers are reported.
+
+## Limitations
+
+- **Triage over-assigns "critical"**, for example to failed transfers where no
+  money was deducted. It is a model error in the separate Triage service, left
+  in place deliberately: the direction is safe (over-escalation), and Tier One
+  does not override Triage urgency with keyword rules. It drives the poor
+  negation-slice result.
+- **Triage aspect vs dataset aspect:** 7 complaints in the 150 sample are out of
+  scope according to Triage but in scope according to the dataset aspect. The
+  agent escalates them without an LLM call.
+- **Generated case history never routes to the Fraud team.** The 200 history
+  cases derive their unit from the dataset aspect, not the review text.
+- **Groq free tier** (8K tokens/min, 200K tokens/day): latency is above the
+  15 s p95 target (single LLM calls take 15–38 s), and the agent eval spans
+  several days.
+- The SOP is fictional and self-written. Test complaints are public Play Store
+  reviews, not real support tickets. Escalation ground truth comes from a
+  single annotator.
+- The guard catches only the three forbidden patterns, not drafts that drift
+  from the SOP's meaning. "No fabricated claims" (PRD target > 95%) needs manual
+  tracing and is not measured automatically.
+
+## Running it
+
+Requirements: Docker Desktop, a Groq API key, and the Complaint Triage service
+(separate project, model `HachiVin/complaint-triage-indobert`) running on host
+port 8000 with `POST /api/classify`. Tier One runs in a container; the host only
+runs tests.
+
+```powershell
+copy .env.example .env      # fill LLM_API_KEY, POSTGRES_PASSWORD, HANDLE_API_KEY
+docker compose up -d        # postgres + app (port 8100) + n8n (port 5678)
+docker compose exec app python scripts/ingest_sop.py      # load SOP into pgvector
+docker compose exec app python scripts/build_history.py   # 200 history cases
+
+# Handle one complaint
+curl.exe -X POST localhost:8100/handle -H "X-API-Key: <HANDLE_API_KEY>" `
+  -H "content-type: application/json" -d '{\"text\":\"transfer belum masuk\"}'
+
+# Eval
+docker compose exec app python scripts/run_eval.py offline          # no LLM
+docker compose exec app python scripts/run_eval.py agent --confirm  # calls Groq, resumable
+docker compose exec app python scripts/run_eval.py report           # docs/eval/report.md
+
+# Tests and lint (host)
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
+ruff check .
+```
+
+### n8n workflow
+
+n8n is only the trigger and sender; all logic stays in Tier One. The workflow
+"Tier One - Keluhan Masuk" (`n8n/workflows/tier-one-keluhan.json`) is: form
+submission → `POST http://app:8100/handle` (header `X-API-Key`, 300 s
+timeout) → Switch → one Telegram node per outcome:
+
+| Outcome | Condition | Telegram message |
+| --- | --- | --- |
+| Draft | HTTP 200, `output.decision` = `handle` | draft, category, urgency, unit, SOP sections |
+| Escalation | HTTP 200, `output.decision` = `escalate` | category, urgency, unit, reason; no draft |
+| Failed | HTTP 200, `status` = `failed` (step limit reached) | handle manually, with the error |
+| Service unavailable | non-2xx (401, 429, 500, 502, 503) | not processed by the agent, with error details |
+
+To import:
+
+1. Open n8n at `http://localhost:5678` and create two credentials: **Telegram
+   API** (BotFather token) and **Header Auth** (Name `X-API-Key`, Value =
+   `HANDLE_API_KEY` from `.env`).
+2. Workflows → Import from File → `n8n/workflows/tier-one-keluhan.json`, or:
 
    ```powershell
    docker cp n8n/workflows/tier-one-keluhan.json n8n:/tmp/tier-one-keluhan.json
    docker exec n8n n8n import:workflow --input=/tmp/tier-one-keluhan.json
    ```
 
-4. Di node HTTP Request, pilih credential Header Auth. Di keempat node
-   Telegram, pilih credential Telegram API.
-5. Ganti `ISI_CHAT_ID_TELEGRAM` di keempat node Telegram dengan Chat ID
-   tujuan.
+3. Select the Header Auth credential in the HTTP Request node and the Telegram
+   credential in all four Telegram nodes.
+4. Replace `ISI_CHAT_ID_TELEGRAM` in the four Telegram nodes with your chat ID.
 
-File ekspor tidak memuat token, kunci, Chat ID, atau data pemilik project n8n.
-Credential hanya dirujuk lewat nama dan id instans asal, jadi di instans lain
-credential-nya perlu dipilih ulang. Kalau file ini diimpor ke instans tempat
-workflow aslinya berada, workflow dengan `id` yang sama akan tertimpa.
+The export holds no tokens, keys, chat ID, or n8n owner data. Importing into
+the instance it came from overwrites the workflow with the same `id`.

@@ -21,5 +21,11 @@
     "kolom_sumber": "ulasan atau negasi",
     "komposisi": "61 baris, 59 memakai LLM (2 luar_cakupan)",
     "catatan": "Nama file tetap agent_40.jsonl supaya rujukan tidak berubah. Script dijalankan dari scratchpad (eval_set_c.py); akan dipindah ke run_eval.py."
+  },
+  "ambang_080": {
+    "diputuskan": "2026-11-30",
+    "ditambah": "3 butir sampel 150 yang tergantung kategori pada ambang 0,80 dan belum ada di set agent; alasan tergantung_080. Hanya untuk akurasi eskalasi, tanpa label kategori",
+    "catatan_offline": "kolom offline baris lama dihitung pada ambang 0,84; laporan memakai docs/eval/offline.json (0,80)",
+    "komposisi": "64 baris + fdef19 = 65 butir agent; 63 memakai LLM"
   }
 }

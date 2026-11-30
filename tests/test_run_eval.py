@@ -221,3 +221,15 @@ def test_report_carries_accepted_missed_critical_case() -> None:
     rep["catatan_keputusan"] = list(DECISION_NOTES)
 
     assert "ush_brimo-3399d1c63b748e75" in render(rep)
+
+
+def test_status_sql_matches_agent_set_and_markers() -> None:
+    from pathlib import Path
+
+    from scripts.run_eval import EVAL_SOURCE, agent_items
+
+    sql = (Path(__file__).resolve().parent.parent / "scripts" / "eval_status.sql").read_text(
+        encoding="utf-8")
+
+    assert len(agent_items()) == 65 and "65 - count" in sql
+    assert f"'{STEP_LIMIT_ERROR}'" in sql and f"c.source = '{EVAL_SOURCE}'" in sql

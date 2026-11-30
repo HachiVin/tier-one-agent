@@ -10,9 +10,10 @@ from dotenv import load_dotenv
 # Dimensi 384, harus sama dengan vector(384) di sql/schema.sql.
 DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-small"
 
-# Ambang similarity pasal SOP untuk aturan eskalasi PRD 7.2. Nilai sementara;
-# angkanya dikalibrasi di eval hari ke-5. Ubah lewat SOP_SIMILARITY_THRESHOLD di .env.
-DEFAULT_SOP_SIMILARITY_THRESHOLD = 0.84
+# Ambang similarity pasal SOP untuk aturan eskalasi PRD 7.2. Dikalibrasi di set dev
+# 248 ulasan di luar sampel uji (docs/eval/calibration_dev.json), diputuskan pengguna
+# 2026-11-30. Ubah lewat SOP_SIMILARITY_THRESHOLD di .env.
+DEFAULT_SOP_SIMILARITY_THRESHOLD = 0.80
 
 
 @dataclass(frozen=True)

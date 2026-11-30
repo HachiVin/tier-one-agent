@@ -115,6 +115,8 @@ def check_texts(rows: list[dict], snapshot: dict[str, str]) -> list[str]:
 # dijalankan agent (keputusan opsi C, 2026-11-28); hanya dilabeli untuk ukuran Tim Fraud.
 FRAUD_LABEL_ONLY = ("ush_brimo-15abd24bd844f313", "ush_brimo-86ecef9d29de1df3",
                     "ush_brimo-9a9e5e24c1fdef19", "ush_brimo-d2a5d513a8ada1cc")
+# Butir yang masuk set agent hanya untuk akurasi eskalasi (ambang 0,80), tanpa label.
+ESCALATION_ONLY_TAG = "tergantung_080"
 BATCH_C_TAGS = {"opsi_c_kategori": "kategori", "opsi_c_tak_dikenal": "transaksi_tak_dikenal"}
 
 
@@ -122,7 +124,8 @@ def agent_label_columns() -> dict[str, tuple[str, ...]]:
     """Kolom label per id agent_labels_draft: baris ulasan agent_40 di luar tambahan opsi C."""
     columns: dict[str, tuple[str, ...]] = {}
     for r in agent_rows():
-        if r["sumber"] != "ulasan" or set(BATCH_C_TAGS) & set(r["alasan"]):
+        skip = set(BATCH_C_TAGS) | {ESCALATION_ONLY_TAG}
+        if r["sumber"] != "ulasan" or skip & set(r["alasan"]):
             continue
         cols = (("kategori",) if r["dataset_aspect"] == "kualitas_transaksi" else ()) + (
             ("transaksi_tak_dikenal",) if "kandidat_tak_dikenal" in r["alasan"] else ())

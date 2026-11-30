@@ -71,3 +71,12 @@ def test_batch_c_columns_follow_agent_set_and_do_not_overlap_first_batch() -> No
     assert sum("transaksi_tak_dikenal" in c for c in batch_c.values()) == 5
     assert batch_c["ush_brimo-f43cc07cdde177cc"] == ("kategori", "transaksi_tak_dikenal")
     assert set(FRAUD_LABEL_ONLY) <= set(batch_c)
+
+
+def test_escalation_only_items_need_no_labels() -> None:
+    from scripts.check_labels import agent_rows
+
+    extra = {r["id"] for r in agent_rows() if "tergantung_080" in r["alasan"]}
+
+    assert len(extra) == 3
+    assert not extra & (set(agent_label_columns()) | set(batch_c_label_columns()))

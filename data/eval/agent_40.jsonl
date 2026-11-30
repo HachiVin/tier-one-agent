@@ -59,3 +59,6 @@
 {"id": "neg-18", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
 {"id": "neg-19", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
 {"id": "neg-20", "path": "kritis", "offline": "pasti_escalate", "alasan": ["negasi"], "label_urgency": null, "dataset_aspect": null, "sumber": "negasi"}
+{"id": "ush_brimo-428fa6ebea754a68", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_080"], "label_urgency": "normal", "dataset_aspect": "kualitas_transaksi", "sumber": "ulasan"}
+{"id": "ush_brimo-7685d471fd6fe255", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_080"], "label_urgency": "tinggi", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}
+{"id": "ush_brimo-d85df83608896539", "path": "penuh", "offline": "tergantung_kategori", "alasan": ["tergantung_080"], "label_urgency": "normal", "dataset_aspect": "kualitas_sistem", "sumber": "ulasan"}

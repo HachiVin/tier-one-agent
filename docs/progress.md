@@ -303,14 +303,21 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
     (`neg-16`, `ush_brimo-dfd52c8cc15d459c`, keduanya sesi 2026-11-30), selalu
     tepat setelah `submit_answer` ditolak `check_answer` (alasan `[referensi]`
     dan `[panduan balasan]`). Polanya sama dengan #1 lama: muncul di langkah
-    setelah penolakan. Kedua butir selesai saat diulang. Belum diperbaiki.
-    Mitigasi yang mungkin, belum diimplementasikan:
-    - Menangkap 400 dengan pesan ini dan mengulang panggilan LLM yang sama
-      sekali, tanpa memakan langkah agent.
-    - Membalasnya dengan nudge seperti penanganan 400 lain, meminta
-      `submit_answer` dipanggil ulang dengan nama tool yang benar.
-    - Mencoba model lain di Groq, bila kuota memungkinkan.
-
+    setelah penolakan. Kedua butir selesai saat diulang.
+    **Mitigasi diterapkan 2026-12-20, belum diverifikasi dengan run sungguhan.**
+    Tetap terbuka sampai retry terbukti menangani error 400 sungguhan.
+    `llm.py` mengubah BadRequestError 400 yang pesannya memuat `<|channel|>`
+    menjadi `MalformedToolNameError`; `AgentRun.request_llm` di `agent.py`
+    mengulang panggilan LLM yang sama (percakapan dan tool identik) maksimal
+    `MALFORMED_TOOL_RETRIES = 2` kali, tanpa menambah langkah agent. Setiap
+    percobaan gagal dicatat ke `agent_steps` (tool NULL, `tool_input`
+    `{"llm_step": n, "attempt": k}`, error `MalformedToolNameError: ...`). Bila
+    ketiga percobaan gagal, run berstatus `failed` dengan `failure: "error"`,
+    sama seperti sebelumnya. Error 400 lain dan error lain tidak diulang.
+    Catatan untuk eval: `scripts/run_eval.py` menghitung `llm_steps` dari baris
+    `agent_steps` ber-tool NULL, jadi baris percobaan ulang ikut terhitung di
+    sana, padahal `AgentResult.llm_steps` tidak menghitungnya. Belum diubah.
+    Alternatif yang tidak diambil: nudge, atau model lain di Groq.
 ### Keterbatasan yang dicatat, belum diperbaiki (2026-11-28)
 
 7. **Rujukan SOP 20/29 (69%), di bawah target 80%** (`docs/eval/report.md`,
@@ -323,6 +330,25 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
 
 ### Ditutup
 
+- ~~11. Cold start `POST /handle` pertama~~. Ditutup 2026-12-20. Sebelumnya
+  permintaan pertama setelah container `app` menyala butuh sekitar 210 detik
+  (3,5 menit), karena model embedding baru dimuat saat dibutuhkan (`lru_cache`
+  di `tierone/embed.py`) dan muncul peringatan "unauthenticated requests to the
+  HF Hub"; permintaan berikutnya sekitar 1 menit.
+  - Perbaikan: model dimuat sekali saat app start lewat lifespan FastAPI
+    (`app/main.py`), lamanya ditulis ke log uvicorn; kegagalan pemanasan dicatat
+    dan app tetap jalan. `EMBED_WARMUP` (bawaan `1`) mematikannya bila
+    `0`/`false`/`no`/`off`; `tests/conftest.py` menyetelnya `0`, jadi pytest dan
+    TestClient tidak memuat model. `HF_HUB_OFFLINE=1` di environment service
+    `app` (`docker-compose.yml`); cara mematikannya untuk unduh ulang ada di
+    CLAUDE.md. `/health` menambah `embed_model_loaded`.
+  - Bukti, diukur di container setelah `docker compose up -d app` (2026-12-20):
+    log "Model embedding termuat dalam 21.4 detik" saat app start, mode offline
+    aktif (memakai cached commit hash, tidak menghubungi HF Hub); `/health`
+    `embed_model_loaded: true`; `POST /handle` pertama setelah container menyala
+    9,8 detik, status `done`, 3 langkah LLM.
+  - Catatan: uvicorn berjalan dengan `--reload`, jadi setiap perubahan kode
+    memicu pemuatan ulang model dari cache.
 - ~~1. Groq error 400 "Tool choice is required, but model did not call a tool"~~.
   Ditutup 2026-12-20 setelah eval. Yang tertutup hanya error 400 jenis ini: tidak
   muncul lagi sejak `tool_choice="auto"` (commit `79874ba`), tidak ada di antara

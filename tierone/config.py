@@ -15,6 +15,9 @@ DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-small"
 # 2026-11-30. Ubah lewat SOP_SIMILARITY_THRESHOLD di .env.
 DEFAULT_SOP_SIMILARITY_THRESHOLD = 0.80
 
+# Nilai EMBED_WARMUP yang mematikan pemanasan model embedding saat app start.
+FALSE_VALUES = {"0", "false", "no", "off"}
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -29,6 +32,8 @@ class Settings:
     sop_similarity_threshold: float
     # Kunci header X-API-Key untuk POST /handle. Kosong berarti semua permintaan ditolak.
     handle_api_key: str
+    # Muat model embedding saat app start (lifespan FastAPI). Tes mematikannya.
+    embed_warmup: bool
 
 
 def load_settings() -> Settings:
@@ -45,4 +50,5 @@ def load_settings() -> Settings:
             os.getenv("SOP_SIMILARITY_THRESHOLD", str(DEFAULT_SOP_SIMILARITY_THRESHOLD))
         ),
         handle_api_key=os.getenv("HANDLE_API_KEY", ""),
+        embed_warmup=os.getenv("EMBED_WARMUP", "1").strip().lower() not in FALSE_VALUES,
     )

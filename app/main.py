@@ -7,17 +7,24 @@ POST /handle menjalankan agent atas satu keluhan. Pemetaan hasil ke HTTP:
 - Complaint Triage membalas tidak valid: 502
 - Penyedia LLM kena rate limit: 429, dengan Retry-After bila penyedia mengirimnya
 - Kegagalan lain (database, LLM error lain): 500
+
+Saat start, model embedding dimuat sekali (lifespan) supaya permintaan pertama
+tidak menanggung pemuatannya. EMBED_WARMUP=0 mematikannya; tes selalu mematikannya.
 """
 
 from __future__ import annotations
 
 import hmac
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from tierone import embed
 from tierone.agent import AgentDeps, default_deps, run_agent
 from tierone.config import load_settings
 from tierone.schema import AgentOutput, AgentResult
@@ -32,7 +39,36 @@ ERROR_STATUS: dict[str, int] = {
     "error": 500,
 }
 
-app = FastAPI(title="Tier One")
+# Logger uvicorn, supaya catatan pemanasan muncul di `docker compose logs app`.
+logger = logging.getLogger("uvicorn.error")
+
+
+def warm_up_embedding() -> None:
+    """Muat model embedding dan catat lamanya; kegagalan dicatat, app tetap jalan.
+
+    Bila gagal (misalnya HF_HUB_OFFLINE=1 tanpa cache), model dimuat lagi saat
+    pertama dibutuhkan dan errornya muncul di permintaan itu.
+    """
+    logger.info("Memuat model embedding %s", load_settings().embed_model)
+    try:
+        seconds = embed.warm_up()
+    except Exception:
+        logger.exception("Pemanasan model embedding gagal")
+        return
+    logger.info("Model embedding termuat dalam %.1f detik", seconds)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Pemanasan model embedding sekali saat start, kecuali EMBED_WARMUP dimatikan."""
+    if load_settings().embed_warmup:
+        warm_up_embedding()
+    else:
+        logger.info("Pemanasan model embedding dimatikan (EMBED_WARMUP)")
+    yield
+
+
+app = FastAPI(title="Tier One", lifespan=lifespan)
 
 
 class HandleRequest(BaseModel):
@@ -110,6 +146,6 @@ def handle(
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    """Pemeriksaan hidup layanan."""
-    return {"status": "ok"}
+def health() -> dict[str, str | bool]:
+    """Pemeriksaan hidup layanan, ditambah status model embedding tanpa memuatnya."""
+    return {"status": "ok", "embed_model_loaded": embed.model_loaded()}

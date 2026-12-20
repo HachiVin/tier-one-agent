@@ -35,6 +35,9 @@ services:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@pg:5432/tierone
       # Complaint Triage tetap berjalan di Windows.
       TRIAGE_API_URL: http://host.docker.internal:8000
+      # Model embedding dipakai dari volume hf_cache tanpa menghubungi HF Hub,
+      # seperti container Complaint Triage. Ubah ke 0 bila model perlu diunduh ulang.
+      HF_HUB_OFFLINE: "1"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

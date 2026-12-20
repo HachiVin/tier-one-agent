@@ -18,9 +18,21 @@ TOOL_CHOICE = "auto"
 # Pesan error 400 Groq bila model membalas teks padahal tool_choice="required".
 NO_TOOL_CALL_MARKER = "did not call a tool"
 
+# Token format harmony gpt-oss yang bocor ke nama tool, misalnya Groq 400 "Tool call
+# validation failed: attempted to call tool 'submit_answer<|channel|>commentary'".
+# Terlihat di 2/70 percobaan eval, selalu tepat setelah submit_answer ditolak.
+MALFORMED_TOOL_NAME_MARKER = "<|channel|>"
+
 
 class NoToolCallError(RuntimeError):
     """Model tidak memanggil tool walau diwajibkan; loop agent mengirim NUDGE_SUBMIT."""
+
+
+class MalformedToolNameError(RuntimeError):
+    """Penyedia menolak tool call karena nama tool tercemar token harmony (HTTP 400).
+
+    Loop agent mengulang panggilan LLM yang sama, lihat agent.MALFORMED_TOOL_RETRIES.
+    """
 
 
 class RateLimitedError(RuntimeError):
@@ -97,6 +109,8 @@ class OpenAICompatibleLLM:
             detail = error_detail(exc)
             if NO_TOOL_CALL_MARKER in detail:
                 raise NoToolCallError(detail) from exc
+            if MALFORMED_TOOL_NAME_MARKER in detail:
+                raise MalformedToolNameError(detail) from exc
             raise
         except RateLimitError as exc:
             retry_after = exc.response.headers.get("retry-after")

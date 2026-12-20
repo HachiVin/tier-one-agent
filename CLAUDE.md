@@ -67,6 +67,25 @@ menunjuk `http://host.docker.internal:8000`; keduanya ditimpa di
 `docker-compose.yml`, nilai di `.env` tetap untuk Windows. Model Hugging Face
 di-cache di volume `hf_cache`.
 
+Service `app` berjalan dengan `HF_HUB_OFFLINE=1` (di `docker-compose.yml`), jadi
+model embedding hanya dibaca dari `hf_cache` tanpa menghubungi HF Hub. Bila model
+perlu diunduh ulang (volume dihapus, atau `EMBED_MODEL` diganti), timpa untuk
+satu perintah saja:
+
+```powershell
+docker compose exec -e HF_HUB_OFFLINE=0 app python -c "from tierone.embed import get_model; get_model()"
+docker compose restart app              # supaya pemanasan memuat model dari cache
+```
+
+Atau ubah nilainya menjadi `"0"` di `docker-compose.yml`, `docker compose up -d app`,
+lalu kembalikan ke `"1"` setelah model tersimpan.
+
+Model embedding dimuat sekali saat app start (lifespan FastAPI); lamanya tercatat
+di `docker compose logs app`. `EMBED_WARMUP=0` mematikannya, sehingga model
+baru dimuat saat pertama dibutuhkan. `tests/conftest.py` selalu mematikannya,
+jadi pytest dan TestClient tidak pernah memuat model. `/health` menampilkan
+`embed_model_loaded`.
+
 Tes dan lint tetap dari Windows, karena tesnya tidak memuat model:
 
 ```powershell

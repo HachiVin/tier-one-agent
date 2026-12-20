@@ -7,8 +7,14 @@ from typing import Any
 
 import pytest
 
-from tierone.agent import MAX_STEPS, STEP_LIMIT_ERROR, AgentDeps, run_agent
-from tierone.llm import LLMReply, NoToolCallError, ToolCall
+from tierone.agent import (
+    MALFORMED_TOOL_RETRIES,
+    MAX_STEPS,
+    STEP_LIMIT_ERROR,
+    AgentDeps,
+    run_agent,
+)
+from tierone.llm import LLMReply, MalformedToolNameError, NoToolCallError, ToolCall
 from tierone.prompts import NUDGE_SUBMIT
 from tierone.tools import TriageError
 
@@ -481,3 +487,58 @@ def test_text_reply_failing_schema_gets_nudge() -> None:
     assert llm.calls[2][0][-1] == {"role": "user", "content": NUDGE_SUBMIT}
     assert deps.store.rejections() == []
     assert result.status == "done"
+
+
+HARMONY_ERROR = ("Error code: 400 - Tool call validation failed: attempted to call tool "
+                 "'submit_answer<|channel|>commentary'")
+
+
+def malformed_errors(store: FakeStore) -> list[dict]:
+    return [s for s in store.steps
+            if s["tool"] is None and (s["error"] or "").startswith("MalformedToolNameError")]
+
+
+def test_malformed_tool_name_retries_same_call_then_succeeds() -> None:
+    refs = ["SOP-04.3", *guide_refs("aplikasi_error")]
+    llm = ScriptedLLM([
+        search_call("aplikasi_error"),
+        MalformedToolNameError(HARMONY_ERROR),
+        reply(call("submit_answer", **answer("aplikasi_error", "handle", refs))),
+    ])
+    deps = make_deps(classification(["aplikasi_error"]), llm,
+                     {"aplikasi_error": [sop("SOP-04.3", 0.85)]})
+    result = run_agent("force close", deps)
+
+    assert result.status == "done"
+    # Pengulangan tidak dihitung sebagai langkah agent.
+    assert result.llm_steps == 2
+    # Panggilan ulang memakai percakapan yang sama persis.
+    assert llm.calls[2][0] == llm.calls[1][0]
+    failed = malformed_errors(deps.store)
+    assert len(failed) == 1
+    assert failed[0]["input"] == {"llm_step": 2, "attempt": 1}
+    assert "<|channel|>" in failed[0]["error"]
+
+
+def test_malformed_tool_name_fails_after_retries_and_logs_every_attempt() -> None:
+    attempts = 1 + MALFORMED_TOOL_RETRIES
+    llm = ScriptedLLM([MalformedToolNameError(HARMONY_ERROR)] * attempts)
+    deps = make_deps(classification(["aplikasi_error"]), llm)
+    result = run_agent("force close", deps)
+
+    assert result.status == "failed"
+    assert result.failure == "error"
+    assert "MalformedToolNameError" in result.error
+    assert len(llm.calls) == attempts
+    failed = malformed_errors(deps.store)
+    assert [s["input"]["attempt"] for s in failed] == list(range(1, attempts + 1))
+    assert deps.store.actions == []
+
+
+def test_other_llm_errors_are_not_retried() -> None:
+    llm = ScriptedLLM([RuntimeError("Error code: 400 - context length exceeded")])
+    deps = make_deps(classification(["aplikasi_error"]), llm)
+    result = run_agent("force close", deps)
+
+    assert result.status == "failed"
+    assert len(llm.calls) == 1

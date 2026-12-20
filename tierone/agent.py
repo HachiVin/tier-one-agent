@@ -19,7 +19,13 @@ from pydantic import ValidationError
 
 from tierone import prompts
 from tierone.guard import Violation, check_draft, rejection_message
-from tierone.llm import LLMReply, NoToolCallError, RateLimitedError, ToolCall
+from tierone.llm import (
+    LLMReply,
+    MalformedToolNameError,
+    NoToolCallError,
+    RateLimitedError,
+    ToolCall,
+)
 from tierone.schema import (
     AgentOutput,
     AgentResult,
@@ -51,6 +57,10 @@ STEP_LIMIT_ERROR = "batas langkah tercapai"
 # bukan lewat tool call submit_answer (tool_choice "auto").
 TEXT_SOURCE = "text"
 TEXT_ANSWER_CALL_ID = "text-answer"
+# Berapa kali panggilan LLM yang sama diulang bila nama tool tercemar token harmony
+# (llm.MalformedToolNameError). Pengulangan tidak dihitung sebagai langkah agent;
+# setiap percobaan gagal tetap dicatat ke agent_steps. Error lain tidak diulang.
+MALFORMED_TOOL_RETRIES = 2
 
 
 class AuditStore(Protocol):
@@ -358,7 +368,7 @@ class AgentRun:
         specs = tool_specs(state["classification"]["candidate_types"], state["critical"])
         started = time.perf_counter()
         try:
-            reply = self.deps.llm(state["messages"], specs)
+            reply = self.request_llm(state["messages"], specs, step)
         except NoToolCallError as exc:
             # Model membalas teks walau tool wajib: dicatat, dihitung satu langkah,
             # lalu run_tools mengirim NUDGE_SUBMIT karena pending kosong.
@@ -366,6 +376,9 @@ class AgentRun:
             self.log(None, {"llm_step": step}, None, latency_ms=ms, error=f"NoToolCallError: {exc}")
             self.llm_steps = step
             return {"llm_steps": step, "pending": [], "text_reply": None}
+        except MalformedToolNameError as exc:
+            # Sudah dicatat per percobaan di request_llm.
+            raise StepError(f"LLM gagal: MalformedToolNameError: {exc}") from exc
         except Exception as exc:
             ms = int((time.perf_counter() - started) * 1000)
             message = f"{type(exc).__name__}: {exc}"
@@ -383,6 +396,26 @@ class AgentRun:
             "messages": messages, "llm_steps": step, "pending": reply.tool_calls,
             "text_reply": text_reply,
         }
+
+    def request_llm(self, messages: list[dict], specs: list[dict], step: int) -> LLMReply:
+        """Panggil LLM; ulangi panggilan yang sama bila nama tool tercemar token harmony.
+
+        Total 1 + MALFORMED_TOOL_RETRIES percobaan. Tiap percobaan yang gagal karena
+        MalformedToolNameError dicatat ke agent_steps dengan nomor percobaannya; yang
+        terakhir dilempar lagi dan call_llm mengubahnya menjadi kegagalan langkah.
+        """
+        attempts = 1 + MALFORMED_TOOL_RETRIES
+        for attempt in range(1, attempts + 1):
+            started = time.perf_counter()
+            try:
+                return self.deps.llm(messages, specs)
+            except MalformedToolNameError as exc:
+                ms = int((time.perf_counter() - started) * 1000)
+                self.log(None, {"llm_step": step, "attempt": attempt}, None, latency_ms=ms,
+                         error=f"MalformedToolNameError: {exc}")
+                if attempt == attempts:
+                    raise
+        raise AssertionError("tidak terjangkau")
 
     def run_tools(self, state: AgentState) -> AgentState:
         """Jalankan semua tool yang diminta LLM pada langkah terakhir."""

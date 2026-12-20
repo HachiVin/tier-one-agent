@@ -147,3 +147,43 @@ def test_step_limit_is_200_with_status_failed(client: TestClient) -> None:
     assert data["status"] == "failed"
     assert data["error"] == STEP_LIMIT_ERROR
     assert data["output"] is None
+
+
+def test_lifespan_skips_warmup_when_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import main
+
+    monkeypatch.setenv("EMBED_WARMUP", "0")
+    called: list[bool] = []
+    monkeypatch.setattr(main.embed, "warm_up", lambda: called.append(True) or 0.0)
+
+    with TestClient(app) as client:  # `with` menjalankan lifespan
+        body = client.get("/health").json()
+
+    assert called == []
+    assert body == {"status": "ok", "embed_model_loaded": False}
+
+
+def test_lifespan_warms_up_once_when_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import main
+
+    monkeypatch.setenv("EMBED_WARMUP", "1")
+    called: list[bool] = []
+    monkeypatch.setattr(main.embed, "warm_up", lambda: called.append(True) or 0.0)
+
+    with TestClient(app) as client:
+        assert client.get("/health").status_code == 200
+
+    assert called == [True]
+
+
+def test_warmup_failure_does_not_stop_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import main
+
+    def broken() -> float:
+        raise OSError("model tidak ada di cache")
+
+    monkeypatch.setenv("EMBED_WARMUP", "1")
+    monkeypatch.setattr(main.embed, "warm_up", broken)
+
+    with TestClient(app) as client:
+        assert client.get("/health").json()["embed_model_loaded"] is False

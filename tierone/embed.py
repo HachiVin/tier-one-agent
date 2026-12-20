@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
@@ -34,6 +35,22 @@ def get_model() -> SentenceTransformer:
     from sentence_transformers import SentenceTransformer
 
     return SentenceTransformer(load_settings().embed_model)
+
+
+def warm_up() -> float:
+    """Muat model embedding sekarang dan kembalikan lama pemuatannya dalam detik.
+
+    Dipanggil sekali saat app start, supaya permintaan pertama tidak menanggung
+    pemuatan model. Bila model sudah termuat, hasilnya mendekati nol.
+    """
+    started = time.perf_counter()
+    get_model()
+    return time.perf_counter() - started
+
+
+def model_loaded() -> bool:
+    """True bila model embedding sudah ada di memori proses ini; tidak memuat apa pun."""
+    return get_model.cache_info().currsize > 0
 
 
 def embed(texts: list[str], role: str) -> list[list[float]]:

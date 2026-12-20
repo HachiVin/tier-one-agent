@@ -9,7 +9,7 @@ import pytest
 from openai import BadRequestError
 
 from tierone.config import load_settings
-from tierone.llm import NoToolCallError, OpenAICompatibleLLM
+from tierone.llm import MalformedToolNameError, NoToolCallError, OpenAICompatibleLLM
 
 GROQ_BODY = {
     "error": {
@@ -82,3 +82,38 @@ def test_rate_limit_becomes_rate_limited_error_with_retry_after() -> None:
 def test_max_retries_is_passed_to_sdk_client() -> None:
     assert OpenAICompatibleLLM(load_settings()).client.max_retries == 2
     assert OpenAICompatibleLLM(load_settings(), max_retries=0).client.max_retries == 0
+
+
+HARMONY_BODY = {
+    "error": {
+        "message": "Tool call validation failed: attempted to call tool "
+                   "'submit_answer<|channel|>commentary'",
+        "type": "invalid_request_error",
+        "code": "tool_use_failed",
+    }
+}
+
+
+def bad_request(body: dict) -> BadRequestError:
+    response = httpx.Response(400, request=httpx.Request("POST", "http://llm.test"))
+    return BadRequestError(f"Error code: 400 - {body['error']['message']}",
+                           response=response, body=body)
+
+
+def test_harmony_tool_name_becomes_malformed_tool_name_error() -> None:
+    llm = OpenAICompatibleLLM(load_settings())
+    llm.client = raising_client(bad_request(HARMONY_BODY))
+
+    with pytest.raises(MalformedToolNameError) as info:
+        llm([], [])
+
+    assert "submit_answer<|channel|>commentary" in str(info.value)
+
+
+def test_other_bad_request_is_not_converted() -> None:
+    body = {"error": {"message": "context length exceeded", "type": "invalid_request_error"}}
+    llm = OpenAICompatibleLLM(load_settings())
+    llm.client = raising_client(bad_request(body))
+
+    with pytest.raises(BadRequestError):
+        llm([], [])

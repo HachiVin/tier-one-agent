@@ -1,6 +1,6 @@
 # Progress Tier One
 
-Catatan untuk sesi berikutnya. Diperbarui 2026-11-30, pada commit "fix progress".
+Catatan untuk sesi berikutnya. Diperbarui 2026-12-20, setelah run agent selesai (commit terakhir `9ee55fb` "readme").
 
 ## Status per hari (rencana PRD)
 
@@ -10,12 +10,69 @@ Catatan untuk sesi berikutnya. Diperbarui 2026-11-30, pada commit "fix progress"
 | 2 | Ingest SOP ke pgvector, `search_sop` jalan dan teruji | Selesai. 30 pasal, 4 bertanda `internal_only`, model `intfloat/multilingual-e5-small` |
 | 3 | Loop agent, tiga tool, keluaran terstruktur | Selesai. Diuji manual, belum dengan set uji |
 | 4 | Jejak audit, n8n webhook, pengiriman ke Telegram | Selesai. `agent_steps` mencatat tiap tool dan panggilan LLM beserta token dan latensi. Guard PRD 7.3 mengisi `actions.guard_flags`. `POST /handle` teruji dari container dan Windows. Workflow n8n "Tier One - Keluhan Masuk" (form → `/handle` → Switch → Telegram) teruji untuk jalur Draf, Eskalasi, dan Layanan tidak tersedia. **Jalur Gagal belum diuji dengan kegagalan sungguhan** (lihat masalah terbuka #6) |
-| 5 | Eval harness, jalankan, catat angkanya | Sebagian. Eval offline selesai pada ambang 0,80, dikalibrasi di set dev 248 ulasan (`docs/eval/report.md`). Run agent 41/65, berhenti karena kuota harian Groq; dilanjutkan setelah kuota pulih |
-| 6 | README, rekaman demo, rapikan | Sebagian. README ditulis ulang dalam bahasa Inggris (commit `085a777`), bagian agent eval menunggu run selesai. Rekaman demo belum |
+| 5 | Eval harness, jalankan, catat angkanya | Selesai. Eval offline pada ambang 0,80, dikalibrasi di set dev 248 ulasan. Run agent 65/65 selesai 2026-12-20: sesi pertama 41 butir (2026-11-30, berhenti karena kuota harian Groq), sesi kedua 24 butir, 0 gagal, kuota tidak habis. Hasil di `docs/eval/report.md` (lihat Hasil eval di bawah) |
+| 6 | README, rekaman demo, rapikan | Sebagian. README dalam bahasa Inggris memuat hasil eval final (offline + agent) dan tabel target PRD vs hasil. Rekaman demo belum |
 | 7 | Cadangan | — |
 
-Langkah berikutnya: lanjutkan run agent (`run_eval.py agent --confirm`, melanjutkan
-butir yang belum selesai), lalu `run_eval.py report` dan isi bagian agent eval di README.
+Langkah berikutnya:
+
+1. Rekaman demo satu menit (PRD 10).
+2. Sisa masalah terbuka: #6 jalur Gagal n8n belum diuji dengan kegagalan sungguhan.
+
+## Hasil eval (2026-12-20)
+
+Sumber: `docs/eval/report.md` dan `docs/eval/report.json`.
+
+- **Kode sama untuk seluruh 65 butir.** Sesi pertama berjalan pada `32cfdb9`,
+  sesi kedua pada `9ee55fb` (`docs/eval/agent_sessions.jsonl`). Commit di antara
+  keduanya (`085a777`, `2c39b6a`, `1563bb1`, `9ee55fb`) hanya mengubah
+  `README.md` dan `docs/progress.md`, jadi 24 butir terakhir dijalankan dengan
+  kode yang sama dengan 41 butir sebelumnya.
+- Eskalasi 150, offline + agent (angka resmi): akurasi 124/150 (82,7%), di bawah
+  target 85%; dalam cakupan 85/102 (83,3%); tertangani otomatis 76/150 (50,7%);
+  over-eskalasi 17/150 (11,3%); kritis lolos 0/27.
+- Agent: kategori ulasan 12/13, negasi 15/15; Tim Fraud 3/4 (yang meleset
+  `ush_brimo-86ecef9d29de1df3`, luar cakupan menurut Triage, diteruskan ke
+  petugas oleh kode tanpa LLM); pelanggaran 7.3 draf pertama 0/28, draf akhir
+  0/24; biaya median USD 0,0004 per keluhan, total USD 0,048; token median 2605;
+  latensi p95 14,18 detik, **tidak termasuk** tunggu rate limit (median 50,7
+  detik per keluhan); `find_similar_cases` 8/63; offline vs agent 59/60.
+- **Keandalan: 70 percobaan untuk 65 butir** (65 final + 5 gagal, 17.695 token
+  pada percobaan gagal). Kelima percobaan gagal semuanya dari sesi 2026-11-30;
+  sesi 2026-12-20 menjalankan 24 butir tanpa gagal. Semua butir yang gagal
+  diulang dan selesai. Rincian dari query `agent_steps` untuk percobaan eval
+  tanpa baris `actions` (tidak dirinci di `report.md`):
+  - 2/70 `BadRequestError` 400 "Tool call validation failed: attempted to call
+    tool 'submit_answer<|channel|>commentary'" (`neg-16`,
+    `ush_brimo-dfd52c8cc15d459c`). Lihat masalah terbuka #10.
+  - 2/70 `APITimeoutError` Groq (`ush_brimo-95d84a02f02cc079`,
+    `ush_brimo-121ddf89cd97d147`).
+  - 1/70 `DailyQuotaExhausted` 429 (`ush_brimo-9a9e5e24c1fdef19`), penyebab sesi
+    2026-11-30 berhenti di 41 butir.
+- Meleset dari PRD 4: akurasi eskalasi, Tim Fraud, rujukan SOP (20/29). Klaim
+  mengarang tidak diukur.
+
+### Metadata run agent
+
+Dari `docs/eval/agent_sessions.jsonl`, sesi kedua (yang menyelesaikan run):
+
+| Info | Nilai |
+| --- | --- |
+| waktu | 2026-12-20T15:50:40+00:00 |
+| kode_commit | `9ee55fb88a9183d64948627dae672eac1c3e1486` |
+| kode_dirty | `null` (tercatat apa adanya) |
+| llm_model | `openai/gpt-oss-20b` |
+| triage_model_version | `multitask:indobert-mt` |
+| triage_revisi | `HachiVin/complaint-triage-indobert@8200e623d983f1e0942d819f2669cf7cb2b75054` |
+| ambang | 0.8 |
+| max_steps | 6 |
+
+Sesi pertama: 2026-11-30T01:21:25+00:00, commit `32cfdb9`, nilai lain sama.
+
+**Header `report.md` berasal dari eval offline, bukan dari run agent.** Header
+itu menunjukkan waktu 2026-11-30T00:56:02+00:00 dan commit `877d00a`, yaitu
+eval offline resmi pada ambang 0,80. Metadata run agent hanya ada di
+`agent_sessions.jsonl`.
 
 ## Prasyarat eval
 
@@ -202,6 +259,8 @@ lengkapnya di CLAUDE.md bagian Perintah.
 | `32cfdb9` agent set 080 | Tiga butir tergantung pada 0,80 ke set agent (65 butir), bawaan `config.py` 0,80, `scripts/eval_status.sql` |
 | `085a777` readme | README untuk recruiter, bahasa Inggris |
 | `2c39b6a` fix progress | Nilai bawaan `config.py` di catatan keputusan 2026-11-30 |
+| `1563bb1` fix progress | `docs/progress.md` |
+| `9ee55fb` readme | `README.md` |
 
 ## Format guard_flags
 
@@ -217,28 +276,16 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
 
 ## Masalah terbuka
 
-1. **Groq error 400 "Tool choice is required, but model did not call a tool".**
-   Diatasi sementara dengan `tool_choice="auto"`; menunggu verifikasi eval.
-   - Temuan: `failed_generation` di badan error selalu **string kosong** (3 dari
-     3 error yang tertangkap). Model tidak menulis teks maupun JSON rusak; panggilan
-     itu memakan 13–37 detik lalu berakhir tanpa keluaran. Dugaan (belum
-     terbukti): gpt-oss menghabiskan giliran di kanal reasoning yang tidak
-     dikirim Groq.
-   - Selalu muncul di langkah yang menuntut jawaban panjang: setelah draf ditolak
-     guard, atau tepat setelah `search_sop` kedua.
-   - Perbandingan (gpt-oss-20b, keluhan a dan b, masing-masing 3 kali):
-     `required` 6 run, 3 error 400 di 2 run, rata-rata 4,2 langkah, 70,4 detik.
-     `auto` 6 run, nol error 400, 3,8 langkah, 38,6 detik. Pada `auto`, satu run
-     menulis JSON `submit_answer` lengkap sebagai teks biasa (dua kali); kini
-     teks seperti itu divalidasi dan diterima bila lolos skema.
-   - Sampel kecil; eval yang memverifikasi. Token panggilan yang error 400
-     tercatat 0 karena Groq tidak mengirim data pemakaian.
 2. **Draf akun terkunci masih mengulang penyebab yang disebut nasabah** ("terkunci
    setelah salah PIN"), padahal SOP-02.6 melarang memastikan penyebab sebelum
    verifikasi. Terlihat lagi di run 2026-11-28. Ini penyimpangan makna, bukan
    wilayah guard (PRD 8); diukur lewat eval "balasan tanpa klaim mengarang".
-3. **Latensi di atas target p95 (15 detik).** Rata-rata run 38–70 detik, hampir
-   semuanya waktu tunggu Groq; satu panggilan LLM bisa 15–38 detik.
+3. **Latensi nyata di free tier jauh di atas target p95 (15 detik).** Diperbarui
+   2026-12-20 dari eval: p95 tanpa waktu tunggu 14,18 detik (n=65), memenuhi
+   target < 15 detik. Tapi waktu tunggu rate limit free tier (median 50,7 detik,
+   maks 176,4 detik per keluhan) tidak termasuk dalam angka itu, jadi waktu
+   nyata per keluhan di free tier jauh di atas target. Tetap terbuka sebagai
+   keterbatasan free tier Groq (PRD 8).
 4. **Rate limit Groq free tier: 8.000 tokens per minute**, baik untuk
    gpt-oss-20b maupun gpt-oss-120b. Satu langkah LLM meminta sekitar 3.000–4.000
    token, jadi dua run berturut-turut sudah bisa kena 429. Untuk eval sudah
@@ -246,13 +293,23 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
    menunggu `Retry-After` pada 429 per menit; 429 kuota harian (200K token per
    hari) menghentikan run dengan bersih, dan run berikutnya melanjutkan butir
    yang belum selesai. `POST /handle` tetap tanpa jeda.
-5. **`find_similar_cases` belum pernah terpanggil** di run sungguhan. Instruksi
-   memintanya saat `needs_review` bernilai true, tapi semua keluhan uji yang
-   `needs_review: true` jatuh ke jalur kritis atau di luar cakupan.
 6. **Jalur Gagal di n8n belum diuji dengan kegagalan sungguhan.** Jalur ini hanya
    terpicu oleh HTTP 200 dengan `status: "failed"`, yaitu batas langkah tercapai.
    Sejak `tool_choice="auto"` belum ada run yang mencapai batas langkah. Kegagalan
    layanan (401, 429, 502, 503, 500) masuk jalur Layanan tidak tersedia, bukan Gagal.
+10. **Groq error 400: nama tool tercemar token harmony gpt-oss.** Pesan:
+    "Tool call validation failed: attempted to call tool
+    'submit_answer<|channel|>commentary'". Terjadi di 2/70 percobaan eval
+    (`neg-16`, `ush_brimo-dfd52c8cc15d459c`, keduanya sesi 2026-11-30), selalu
+    tepat setelah `submit_answer` ditolak `check_answer` (alasan `[referensi]`
+    dan `[panduan balasan]`). Polanya sama dengan #1 lama: muncul di langkah
+    setelah penolakan. Kedua butir selesai saat diulang. Belum diperbaiki.
+    Mitigasi yang mungkin, belum diimplementasikan:
+    - Menangkap 400 dengan pesan ini dan mengulang panggilan LLM yang sama
+      sekali, tanpa memakan langkah agent.
+    - Membalasnya dengan nudge seperti penanganan 400 lain, meminta
+      `submit_answer` dipanggil ulang dengan nama tool yang benar.
+    - Mencoba model lain di Groq, bila kuota memungkinkan.
 
 ### Keterbatasan yang dicatat, belum diperbaiki (2026-11-28)
 
@@ -266,6 +323,17 @@ ditandai, "OTP berlaku 5 menit" juga ditandai sebagai `janji_waktu`.
 
 ### Ditutup
 
+- ~~1. Groq error 400 "Tool choice is required, but model did not call a tool"~~.
+  Ditutup 2026-12-20 setelah eval. Yang tertutup hanya error 400 jenis ini: tidak
+  muncul lagi sejak `tool_choice="auto"` (commit `79874ba`), tidak ada di antara
+  5 percobaan eval yang gagal, dan run agent 65/65 berakhir `done` tanpa batas
+  langkah (`docs/eval/report.md`, status `{'done': 65}`). Error 400 lain, nama
+  tool tercemar token harmony, dicatat terpisah sebagai masalah terbuka #10.
+  Temuan lama (`failed_generation` kosong, muncul di langkah yang menuntut
+  jawaban panjang) tetap tercatat di riwayat git file ini.
+- ~~5. `find_similar_cases` belum pernah terpanggil~~. Ditutup 2026-12-20:
+  terpanggil di 8/63 run yang memanggil LLM, dan di 8/14 run saat
+  `needs_review` bernilai true (`docs/eval/report.md`).
 - ~~7. `parse_mode: HTML` dengan teks keluhan apa adanya~~. Terbukti: `<` dan `&`
   membuat Telegram membalas Bad Request. Diperbaiki di n8n dengan escape `&`,
   `<`, `>` pada teks bebas di keempat node Telegram; uji ulang berhasil.

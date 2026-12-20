@@ -7,9 +7,9 @@ handled with a draft for staff review or must be escalated to a human.
 
 ## At a glance
 
-- Escalation accuracy **84.1% (122/145)** on 150 test complaints, just under the 85% target.
+- Escalation accuracy **82.7% (124/150)** on 150 test complaints (offline rule + agent run combined), below the 85% target.
 - **0/27** critical complaints let through without escalation.
-- **75/145** complaints get a draft reply prepared for staff review; the rest go to staff without a draft.
+- **76/150** complaints get a draft reply prepared for staff review; the rest go to staff without a draft.
 - Similarity threshold **0.80**, calibrated on a separate 248-review dev set, not on the test sample.
 
 Full specification (Indonesian): `PRD.md`. Status and open issues:
@@ -96,11 +96,18 @@ pytest, ruff. [Complaint Triage](https://github.com/HachiVin/Complaint-Triage-Sy
   after `"required"` produced Groq 400 errors in 2 of 6 runs (0 of 6 with
   `"auto"`). These are small samples.
 
-## Results: offline eval (official, threshold 0.80)
+## Results: offline eval (threshold 0.80)
 
-Source: `docs/eval/report.md` (2026-11-30). Offline means the escalation rule is
+Source: `docs/eval/report.md`. Offline means the escalation rule is
 applied to the Triage output and SOP search, without the LLM. Ground truth is
 one annotator's manual labels.
+
+The official escalation numbers are now **offline + agent** (second column of
+the report table): items decided offline keep their offline result, and the
+rest take the agent's decision from the full LLM run. Over all 150: accuracy
+124/150 (82.7%), in-scope 85/102 (83.3%), handled 76/150 (50.7%),
+over-escalation 17/150 (11.3%, 5 of the 17 are praise reviews), critical let
+through 0/27. The offline-only numbers below are kept for reference.
 
 **Escalation, 150 test complaints**
 
@@ -137,15 +144,55 @@ critical let through 1/44. That one case (`ush_brimo-3399d1c63b748e75`, a
 customer enrolled in insurance without consent) was accepted as a known miss:
 Triage did not mark it critical, so the threshold could not catch it.
 
-## Agent eval: in progress (41/65)
+## Results: agent eval (65/65)
 
 The full LLM run covers 65 complaints: 45 reviews (the sample items whose
 escalation depends on the LLM's category, plus the labelled category and
-Fraud-routing items) and the 20-item negation slice.
-It measures category accuracy, routing of unrecognised transactions to the
-Fraud team, guard violations on first and final drafts, cost per complaint, and
-p95 latency. The run is paced to the Groq free tier and resumes across days.
-Results will be added when it finishes; no interim numbers are reported.
+Fraud-routing items) and the 20-item negation slice. All 65 finished with
+status `done` (24/65 handled with a draft). The run was paced to the Groq free
+tier and resumed across days.
+
+| Metric | Result |
+| --- | --- |
+| Category accuracy, reviews (transaction aspect: funds not received vs failed transaction) | 12/13 (92.3%); 1 uncertain item, 1/1 |
+| Category accuracy, negation slice | 15/15 (100.0%) |
+| Unrecognised transactions routed to the Fraud team | **3/4 (75.0%)**; 3 uncertain items reported separately (0/3); 1/24 items labelled "not fraud" sent to the Fraud team |
+| Guard (PRD 7.3) violations, first draft | **0/28** |
+| Guard (PRD 7.3) violations, final draft | **0/24** |
+| Cost per complaint (USD) | median 0.0004, total 0.048 for 65 complaints |
+| Tokens per complaint | median 2605 |
+| Latency p95 | **14.18 s** (n=65), excluding rate-limit waits, see below |
+| `find_similar_cases` called | 8/63 runs with an LLM call (12.7%); 8/14 when `needs_review` was true |
+| Agent decision matches offline rule, items decided offline | 59/60 (98.3%) |
+
+- **The Fraud miss** is `ush_brimo-86ecef9d29de1df3` (an auto-debit the
+  customer never signed up for). Triage found no supported type, so code routed
+  it to general staff ("petugas") without an LLM call. This is the known
+  limitation listed below, not an agent decision.
+- **Latency p95 does not include Groq free-tier rate-limit waits.** The harness
+  waited a median of 50.7 s per complaint (max 176.4 s) before calls could go
+  out, so real wall-clock time per complaint is longer than 14.18 s.
+- **Reliability:** 70 attempts for 65 items. 5 failed attempts, all from the
+  first session and all retried successfully: 2 Groq 400 errors with a
+  malformed tool name (`submit_answer<|channel|>commentary`) right after a
+  rejected answer, 2 timeouts, 1 daily quota. The second session ran 24 items
+  with no failures. Cost covers successful runs only; the failed attempts used
+  17,695 tokens and are counted separately in the report.
+
+## PRD target vs result
+
+| PRD section 4 measure | Target | Result |
+| --- | --- | --- |
+| Escalation accuracy | > 85% | 124/150 (82.7%), **missed** |
+| Category accuracy, transaction aspect | > 80% | 12/13 (92.3%), met |
+| Unrecognised transactions to the Fraud team | all | 3/4 (75.0%), **missed** |
+| In-scope vs out-of-scope separation | recorded, basis for threshold | recorded: AUC 0.702, medians 0.851 vs 0.8275 |
+| Handled automatically | reported alongside | 76/150 (50.7%) |
+| SOP citation accuracy | > 80% | 20/29 (69.0%), **missed** |
+| Replies without fabricated claims | > 95% | not measured |
+| PRD 7.3 violations | zero | first draft 0/28, final draft 0/24, met |
+| Cost per complaint | recorded, not targeted | median USD 0.0004, total USD 0.048 |
+| Latency p95 | < 15 s | 14.18 s, met, excluding rate-limit waits (median 50.7 s) |
 
 ## Limitations
 
@@ -166,6 +213,9 @@ Results will be added when it finishes; no interim numbers are reported.
   auto-debit the customer never signed up for.
 - **Groq free tier** (8K tokens/min and a daily token quota): rate-limit waits
   add latency, and the agent eval spans several days.
+- **Occasional malformed tool calls from gpt-oss:** in 2 of 70 eval attempts,
+  right after a rejected answer, Groq returned a 400 because the tool name
+  carried a leaked harmony token. Both items succeeded on retry; not fixed yet.
 - The SOP is fictional and self-written. Test complaints are public Play Store
   reviews, not real support tickets. Escalation ground truth comes from a
   single annotator.

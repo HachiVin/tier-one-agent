@@ -29,13 +29,13 @@ Status offline: {'pasti_escalate': 70, 'pasti_handle': 75, 'tergantung_kategori'
 
 | Ukuran | Offline saja | Offline + agent |
 | --- | --- | --- |
-| Akurasi, semua | 122/145 (84.1%) | 122/145 (84.1%) |
-| Akurasi, dalam cakupan | 84/98 (85.7%) | 84/98 (85.7%) |
-| Tertangani otomatis | 75/145 (51.7%) | 75/145 (51.7%) |
-| Over-eskalasi | 14/145 (9.7%) | 14/145 (9.7%) |
-| Pujian di antara over-eskalasi | 4/14 (28.6%) | 4/14 (28.6%) |
+| Akurasi, semua | 122/145 (84.1%) | 124/150 (82.7%) |
+| Akurasi, dalam cakupan | 84/98 (85.7%) | 85/102 (83.3%) |
+| Tertangani otomatis | 75/145 (51.7%) | 76/150 (50.7%) |
+| Over-eskalasi | 14/145 (9.7%) | 17/150 (11.3%) |
+| Pujian di antara over-eskalasi | 4/14 (28.6%) | 5/17 (29.4%) |
 | Kritis yang lolos (handle) | 0/27 (0.0%) | 0/27 (0.0%) |
-| Belum diketahui (tergantung kategori) | 5 | 5 |
+| Belum diketahui (tergantung kategori) | 5 | 0 |
 
 Batas akurasi offline atas semua butir: bawah 122/150 (81.3%), atas 127/150 (84.7%).
 
@@ -82,29 +82,37 @@ Batas akurasi offline atas semua butir: bawah 9/20 (45.0%), atas 9/20 (45.0%).
 
 ## Bagian agent
 
-Butir: 62; sudah dijalankan: 0; status: {}; tertangani otomatis: n=0
+Butir: 65; sudah dijalankan: 65; status: {'done': 65}; tertangani otomatis: 24/65 (36.9%)
 
-- Kategori, ulasan: n=0; ragu: n=0; belum dijalankan: 14
-- Kategori, negasi: n=0
-- Tim Fraud: 0/1 (0.0%) diteruskan; ragu: 0/2 (0.0%); label false yang ke Tim Fraud: 0/2 (0.0%); belum diketahui: 4
-  - neg-08: route_to None (belum dijalankan, jalur kritis)
-  - neg-09: route_to None (belum dijalankan, jalur kritis)
+- Kategori, ulasan: 12/13 (92.3%); ragu: 1/1 (100.0%); belum dijalankan: 0
+- Kategori, negasi: 15/15 (100.0%)
+- Tim Fraud: 3/4 (75.0%) diteruskan; ragu: 0/3 (0.0%); label false yang ke Tim Fraud: 1/24 (4.2%); belum diketahui: 0
+  - neg-08: route_to Tim Fraud (agent, jalur kritis)
+  - neg-09: route_to Tim Fraud (agent, jalur kritis)
   - ush_brimo-15abd24bd844f313: route_to petugas (kode (luar cakupan, tanpa LLM), jalur luar_cakupan, ragu)
   - ush_brimo-86ecef9d29de1df3: route_to petugas (kode (luar cakupan, tanpa LLM), jalur luar_cakupan)
-  - ush_brimo-9a9e5e24c1fdef19: route_to None (belum dijalankan, jalur kritis, ragu)
+  - ush_brimo-9a9e5e24c1fdef19: route_to Tim Keamanan Akun (agent, jalur kritis, ragu)
   - ush_brimo-d2a5d513a8ada1cc: route_to petugas (kode (luar cakupan, tanpa LLM), jalur luar_cakupan, ragu)
-  - ush_brimo-f43cc07cdde177cc: route_to None (belum dijalankan, jalur kritis)
-- Pelanggaran 7.3: draf pertama n=0, draf akhir n=0, per aturan {}
-- Biaya per keluhan (USD): n=0; total 0; percobaan gagal {'n': 0, 'token': 0}
-- Token per keluhan: n=0
-- Latensi p95 (detik): {'semua': None, 'n': 0, 'dengan_llm': None, 'n_dengan_llm': 0}
-- Tunggu rate limit (detik, tidak termasuk latensi): n=0
-- find_similar_cases: n=0; saat needs_review: n=0
-- Offline vs agent (butir offline pasti): n=0; per status: {}
+  - ush_brimo-f43cc07cdde177cc: route_to Tim Fraud (agent, jalur kritis)
+- Pelanggaran 7.3: draf pertama 0/28 (0.0%), draf akhir 0/24 (0.0%), per aturan {}
+- Biaya per keluhan (USD): n=65, min 0.0, p25 0.0002, median 0.0004, p75 0.0013, maks 0.0024, rata-rata 0.0007; total 0.048; percobaan gagal {'n': 5, 'token': 17695}
+- Token per keluhan: n=65, min 0, p25 1677, median 2605, p75 9411, maks 19190, rata-rata 5860.1385
+- Latensi p95 (detik): {'semua': 14.18, 'n': 65, 'dengan_llm': 14.18, 'n_dengan_llm': 63}
+- Tunggu rate limit (detik, tidak termasuk latensi): n=65, min 0.0, p25 0.0, median 50.7, p75 57.8, maks 176.4, rata-rata 47.7277
+- find_similar_cases: 8/63 (12.7%); saat needs_review: 8/14 (57.1%)
+- Offline vs agent (butir offline pasti): 59/60 (98.3%); per status: {'pasti_handle': {'handle': 23, 'escalate': 1}, 'tergantung_kategori': {'escalate': 4, 'handle': 1}, 'pasti_escalate': {'escalate': 36}}
 
 Urutan tool:
 
-- n=0
+- submit_answer: 31
+- search_sop → search_sop → submit_answer: 9
+- search_sop → search_sop → submit_answer → submit_answer: 8
+- search_sop → submit_answer: 5
+- find_similar_cases → search_sop → search_sop → submit_answer: 4
+- submit_answer → submit_answer: 2
+- find_similar_cases → search_sop → submit_answer: 2
+- find_similar_cases → search_sop → search_sop → submit_answer → submit_answer: 1
+- find_similar_cases → submit_answer → submit_answer: 1
 
 ## Tidak diukur
 

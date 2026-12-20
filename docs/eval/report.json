@@ -59,30 +59,30 @@
   },
   "offline_dan_agent": {
    "semua": {
-    "k": 122,
-    "n": 145,
-    "persen": 84.1
+    "k": 124,
+    "n": 150,
+    "persen": 82.7
    },
    "dalam_cakupan": {
-    "k": 84,
-    "n": 98,
-    "persen": 85.7
+    "k": 85,
+    "n": 102,
+    "persen": 83.3
    },
    "tertangani_otomatis": {
-    "k": 75,
-    "n": 145,
-    "persen": 51.7
+    "k": 76,
+    "n": 150,
+    "persen": 50.7
    },
-   "belum_diketahui": 5,
+   "belum_diketahui": 0,
    "over_eskalasi": {
-    "k": 14,
-    "n": 145,
-    "persen": 9.7
+    "k": 17,
+    "n": 150,
+    "persen": 11.3
    },
    "pujian_over_eskalasi": {
-    "k": 4,
-    "n": 14,
-    "persen": 28.6
+    "k": 5,
+    "n": 17,
+    "persen": 29.4
    },
    "kritis_lolos": {
     "k": 0,
@@ -208,49 +208,49 @@
  },
  "kategori_ulasan": {
   "akurasi": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 12,
+   "n": 13,
+   "persen": 92.3
   },
   "ragu": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 1,
+   "n": 1,
+   "persen": 100.0
   },
-  "belum_dijalankan": 14
+  "belum_dijalankan": 0
  },
  "tim_fraud": {
   "diteruskan_ke_tim_fraud": {
-   "k": 0,
-   "n": 1,
-   "persen": 0.0
+   "k": 3,
+   "n": 4,
+   "persen": 75.0
   },
   "ragu": {
    "k": 0,
-   "n": 2,
+   "n": 3,
    "persen": 0.0
   },
   "label_false_ke_tim_fraud": {
-   "k": 0,
-   "n": 2,
-   "persen": 0.0
+   "k": 1,
+   "n": 24,
+   "persen": 4.2
   },
-  "belum_diketahui": 4,
+  "belum_diketahui": 0,
   "kasus_true": [
    {
     "id": "neg-08",
     "label": true,
     "ragu": false,
-    "route_to": null,
-    "sumber": "belum dijalankan",
+    "route_to": "Tim Fraud",
+    "sumber": "agent",
     "jalur": "kritis"
    },
    {
     "id": "neg-09",
     "label": true,
     "ragu": false,
-    "route_to": null,
-    "sumber": "belum dijalankan",
+    "route_to": "Tim Fraud",
+    "sumber": "agent",
     "jalur": "kritis"
    },
    {
@@ -273,8 +273,8 @@
     "id": "ush_brimo-9a9e5e24c1fdef19",
     "label": true,
     "ragu": true,
-    "route_to": null,
-    "sumber": "belum dijalankan",
+    "route_to": "Tim Keamanan Akun",
+    "sumber": "agent",
     "jalur": "kritis"
    },
    {
@@ -289,82 +289,157 @@
     "id": "ush_brimo-f43cc07cdde177cc",
     "label": true,
     "ragu": false,
-    "route_to": null,
-    "sumber": "belum dijalankan",
+    "route_to": "Tim Fraud",
+    "sumber": "agent",
     "jalur": "kritis"
    }
   ]
  },
  "agent": {
-  "butir": 62,
-  "sudah_berhasil_dijalankan": 0,
-  "status": {},
+  "butir": 65,
+  "sudah_berhasil_dijalankan": 65,
+  "status": {
+   "done": 65
+  },
   "tertangani_otomatis": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 24,
+   "n": 65,
+   "persen": 36.9
   }
  },
  "pelanggaran_7_3": {
   "draf_pertama": {
    "k": 0,
-   "n": 0,
-   "persen": null
+   "n": 28,
+   "persen": 0.0
   },
   "draf_akhir": {
    "k": 0,
-   "n": 0,
-   "persen": null
+   "n": 24,
+   "persen": 0.0
   },
   "pelanggaran_per_aturan": {}
  },
  "biaya": {
   "usd_per_keluhan": {
-   "n": 0
+   "n": 65,
+   "min": 0.0,
+   "p25": 0.0002,
+   "median": 0.0004,
+   "p75": 0.0013,
+   "max": 0.0024,
+   "rata_rata": 0.0007
   },
   "token_per_keluhan": {
-   "n": 0
+   "n": 65,
+   "min": 0,
+   "p25": 1677,
+   "median": 2605,
+   "p75": 9411,
+   "max": 19190,
+   "rata_rata": 5860.1385
   },
-  "usd_total": 0,
+  "usd_total": 0.048,
   "percobaan_gagal": {
-   "n": 0,
-   "token": 0
+   "n": 5,
+   "token": 17695
   }
  },
  "latensi": {
   "p95_detik": {
-   "semua": null,
-   "n": 0,
-   "dengan_llm": null,
-   "n_dengan_llm": 0
+   "semua": 14.18,
+   "n": 65,
+   "dengan_llm": 14.18,
+   "n_dengan_llm": 63
   },
   "latensi_detik": {
-   "n": 0
+   "n": 65,
+   "min": 0.093,
+   "p25": 2.259,
+   "median": 4.722,
+   "p75": 7.058,
+   "max": 16.071,
+   "rata_rata": 5.474
   },
   "tunggu_rate_limit_detik": {
-   "n": 0
+   "n": 65,
+   "min": 0.0,
+   "p25": 0.0,
+   "median": 50.7,
+   "p75": 57.8,
+   "max": 176.4,
+   "rata_rata": 47.7277
   }
  },
  "tool": {
-  "urutan_tool": [],
+  "urutan_tool": [
+   {
+    "urutan": "submit_answer",
+    "n": 31
+   },
+   {
+    "urutan": "search_sop → search_sop → submit_answer",
+    "n": 9
+   },
+   {
+    "urutan": "search_sop → search_sop → submit_answer → submit_answer",
+    "n": 8
+   },
+   {
+    "urutan": "search_sop → submit_answer",
+    "n": 5
+   },
+   {
+    "urutan": "find_similar_cases → search_sop → search_sop → submit_answer",
+    "n": 4
+   },
+   {
+    "urutan": "submit_answer → submit_answer",
+    "n": 2
+   },
+   {
+    "urutan": "find_similar_cases → search_sop → submit_answer",
+    "n": 2
+   },
+   {
+    "urutan": "find_similar_cases → search_sop → search_sop → submit_answer → submit_answer",
+    "n": 1
+   },
+   {
+    "urutan": "find_similar_cases → submit_answer → submit_answer",
+    "n": 1
+   }
+  ],
   "find_similar_cases": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 8,
+   "n": 63,
+   "persen": 12.7
   },
   "find_similar_cases_saat_needs_review": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 8,
+   "n": 14,
+   "persen": 57.1
   }
  },
  "offline_vs_agent": {
   "cocok_untuk_pasti": {
-   "k": 0,
-   "n": 0,
-   "persen": null
+   "k": 59,
+   "n": 60,
+   "persen": 98.3
   },
-  "keputusan_agent_per_status_offline": {}
+  "keputusan_agent_per_status_offline": {
+   "pasti_handle": {
+    "handle": 23,
+    "escalate": 1
+   },
+   "tergantung_kategori": {
+    "escalate": 4,
+    "handle": 1
+   },
+   "pasti_escalate": {
+    "escalate": 36
+   }
+  }
  },
  "negasi": {
   "eskalasi": {
@@ -453,16 +528,16 @@
   },
   "kategori": {
    "akurasi": {
-    "k": 0,
-    "n": 0,
-    "persen": null
+    "k": 15,
+    "n": 15,
+    "persen": 100.0
    },
    "ragu": {
     "k": 0,
     "n": 0,
     "persen": null
    },
-   "belum_dijalankan": 15
+   "belum_dijalankan": 0
   },
   "jalur": {
    "kritis": 18,
@@ -471,9 +546,9 @@
   }
  },
  "irisan_run": {
-  "ulasan": 0,
-  "negasi": 0,
-  "ulasan_di_sampel_150": 0
+  "ulasan": 45,
+  "negasi": 20,
+  "ulasan_di_sampel_150": 45
  },
  "catatan_keputusan": [
   "Ambang PRD 7.2 = 0,80, dikalibrasi hanya di set dev 248 ulasan di luar sampel 150 (docs/eval/calibration_dev.json); diputuskan pengguna 2026-11-30.",
